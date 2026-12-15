@@ -1,0 +1,139 @@
+#ifndef BFS_HPP
+#define BFS_HPP
+
+#include <algorithm>
+#include <queue>
+#include <vector>
+
+/**
+ * @brief 重みなしグラフに対する幅優先探索（単一始点最短経路）
+ * @note  頂点番号は 0-indexed ([0, n - 1])。到達不可の距離は -1。
+ *
+ * ```cpp
+ * bfs g(n);
+ * g.add_undirected_edge(0, 1);
+ * g.build(0);
+ * int d = g.dist(n - 1);
+ * ```
+ */
+class bfs {
+ private:
+  int n = 0;
+  std::vector<std::vector<int>> graph;
+  std::vector<int> d;
+  std::vector<int> prev;
+
+ public:
+  bfs() = default;
+
+  /**
+   * @brief 頂点数 n の空グラフを構築する
+   * @note  頂点番号は 0-indexed ([0, n - 1])。
+   *
+   * ```cpp
+   * bfs g(n);
+   * ```
+   */
+  explicit bfs(int n) : n(n), graph(n), d(n, -1), prev(n, -1) {}
+
+  /**
+   * @brief 有向辺 (from -> to) を追加する
+   *
+   * ```cpp
+   * g.add_edge(u, v);
+   * ```
+   */
+  void add_edge(int from, int to) { graph[from].push_back(to); }
+
+  /**
+   * @brief 無向辺 (u <-> v) を追加する
+   *
+   * ```cpp
+   * g.add_undirected_edge(u, v);
+   * ```
+   */
+  void add_undirected_edge(int u, int v) {
+    graph[u].push_back(v);
+    graph[v].push_back(u);
+  }
+
+  /**
+   * @brief 単一始点から全頂点への最短距離を計算する
+   * @note  計算量 O(V + E)。始点を変えて何度でも呼び出せる。
+   *
+   * ```cpp
+   * g.build(0);
+   * ```
+   */
+  void build(int start) {
+    d.assign(n, -1);
+    prev.assign(n, -1);
+
+    std::queue<int> que;
+    d[start] = 0;
+    que.push(start);
+
+    while (!que.empty()) {
+      int v = que.front();
+      que.pop();
+      for (int to : graph[v]) {
+        if (d[to] != -1) continue;
+        d[to] = d[v] + 1;
+        prev[to] = v;
+        que.push(to);
+      }
+    }
+  }
+
+  /**
+   * @brief 頂点 v までの最短距離を取得する
+   * @note  到達不可の場合は -1 を返す。build() の実行後に呼ぶこと。
+   *
+   * ```cpp
+   * int ans = g.dist(goal);
+   * ```
+   */
+  int dist(int v) const { return d[v]; }
+
+  /**
+   * @brief 全頂点の最短距離配列への定数参照を取得する
+   * @note  到達不可の頂点には -1 が入っている。
+   *
+   * ```cpp
+   * const auto& dists = g.dists();
+   * ```
+   */
+  const std::vector<int>& dists() const { return d; }
+
+  /**
+   * @brief 頂点 v が始点から到達可能か判定する
+   *
+   * ```cpp
+   * if (g.reachable(goal)) {
+   *   int ans = g.dist(goal);
+   * }
+   * ```
+   */
+  bool reachable(int v) const { return d[v] != -1; }
+
+  /**
+   * @brief 始点から goal までの最短経路（頂点列）を復元する
+   * @note  到達不可の場合は空の vector を返す。
+   *        最短経路が複数ある場合はそのうちの1つを返す。
+   *
+   * ```cpp
+   * auto path = g.get_path(goal);
+   * ```
+   */
+  std::vector<int> get_path(int goal) const {
+    if (!reachable(goal)) return {};
+    std::vector<int> path;
+    for (int cur = goal; cur != -1; cur = prev[cur]) {
+      path.push_back(cur);
+    }
+    std::reverse(path.begin(), path.end());
+    return path;
+  }
+};
+
+#endif  // BFS_HPP
