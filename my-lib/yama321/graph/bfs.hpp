@@ -6,7 +6,7 @@
 #include <vector>
 
 /**
- * @brief 重みなしグラフに対する幅優先探索（単一始点最短経路）
+ * @brief 重みなしグラフに対する幅優先探索（単一・多始点最短経路）
  * @note  頂点番号は 0-indexed ([0, n - 1])。到達不可の距離は -1。
  *
  * ```cpp
@@ -22,6 +22,19 @@ class bfs {
   std::vector<std::vector<int>> graph;
   std::vector<int> d;
   std::vector<int> prev;
+
+  void run(std::queue<int>& que) {
+    while (!que.empty()) {
+      int v = que.front();
+      que.pop();
+      for (int to : graph[v]) {
+        if (d[to] != -1) continue;
+        d[to] = d[v] + 1;
+        prev[to] = v;
+        que.push(to);
+      }
+    }
+  }
 
  public:
   bfs() = default;
@@ -72,17 +85,29 @@ class bfs {
     std::queue<int> que;
     d[start] = 0;
     que.push(start);
+    run(que);
+  }
 
-    while (!que.empty()) {
-      int v = que.front();
-      que.pop();
-      for (int to : graph[v]) {
-        if (d[to] != -1) continue;
-        d[to] = d[v] + 1;
-        prev[to] = v;
-        que.push(to);
-      }
+  /**
+   * @brief 複数始点から全頂点への最短距離を計算する
+   * @note  計算量 O(V + E)。すべての始点の距離は 0 となる。
+   *        始点を変えて何度でも呼び出せる。
+   *
+   * ```cpp
+   * g.build({0, 3, 5});  // 頂点 0, 3, 5 をすべて距離 0 の始点とする
+   * ```
+   */
+  void build(const std::vector<int>& starts) {
+    d.assign(n, -1);
+    prev.assign(n, -1);
+
+    std::queue<int> que;
+    for (int s : starts) {
+      if (d[s] != -1) continue;
+      d[s] = 0;
+      que.push(s);
     }
+    run(que);
   }
 
   /**

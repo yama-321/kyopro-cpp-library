@@ -4,27 +4,24 @@
 #include <algorithm>
 #include <iterator>
 #include <limits>
-#include <map>
 #include <optional>
 #include <set>
 
 /**
- * @brief 色付きの閉区間 [l, r] を管理する区間 set
+ * @brief 閉区間 [l, r] の集合を管理する区間 set
  *
  * ```cpp
- * range_set<int> rs;
- * rs.assign(1, 5, 10);  // [1, 5] を色 10 で塗る
- * rs.erase(3, 4);       // [3, 4] を無色にする
+ * range_set rs;
+ * rs.insert(1, 5);  // [1, 5] を追加
+ * rs.erase(3, 4);   // [3, 4] を削除
  * ```
  */
-template <typename Color>
 class range_set {
  public:
   using ll = long long;
 
   struct Node {
     ll l, r;
-    Color color;
   };
 
   struct NodeComp {
@@ -36,19 +33,7 @@ class range_set {
 
  private:
   std::set<Node, NodeComp> st;
-  std::map<Color, ll> color_length;
   ll total_length = 0;
-
-  void update_length(const Color& c, ll len) {
-    auto it = color_length.find(c);
-    if (it == color_length.end()) {
-      if (len != 0) color_length.emplace(c, len);
-    } else {
-      it->second += len;
-      if (it->second == 0) color_length.erase(it);
-    }
-    total_length += len;
-  }
 
   template <typename F>
   void erase_impl(ll l, ll r, F&& on_erased_segment) {
@@ -64,140 +49,141 @@ class range_set {
       }
 
       ll nl = it->l, nr = it->r;
-      Color nc = it->color;
 
-      on_erased_segment(std::max(nl, l), std::min(nr, r), nc);
+      on_erased_segment(std::max(nl, l), std::min(nr, r));
 
-      if (nl < l) left_rem.emplace(Node{nl, l - 1, nc});
-      if (nr > r) right_rem.emplace(Node{r + 1, nr, nc});
+      if (nl < l) left_rem.emplace(Node{nl, l - 1});
+      if (nr > r) right_rem.emplace(Node{r + 1, nr});
 
-      update_length(nc, -(nr - nl + 1));
+      total_length -= (nr - nl + 1);
       it = st.erase(it);
     }
 
     if (left_rem) {
       st.emplace_hint(it, *left_rem);
-      update_length(left_rem->color, left_rem->r - left_rem->l + 1);
+      total_length += (left_rem->r - left_rem->l + 1);
     }
     if (right_rem) {
       st.emplace_hint(it, *right_rem);
-      update_length(right_rem->color, right_rem->r - right_rem->l + 1);
+      total_length += (right_rem->r - right_rem->l + 1);
     }
   }
 
-  void insert_and_merge(ll l, ll r, const Color& c) {
+  void insert_and_merge(ll l, ll r) {
     auto it = st.lower_bound(l);
 
     if (it != st.begin()) {
       auto prev_it = std::prev(it);
-      if (l > std::numeric_limits<ll>::min() && prev_it->r == l - 1 &&
-          prev_it->color == c) {
+      if (l > std::numeric_limits<ll>::min() && prev_it->r == l - 1) {
         l = prev_it->l;
-        update_length(prev_it->color, -(prev_it->r - prev_it->l + 1));
+        total_length -= (prev_it->r - prev_it->l + 1);
         st.erase(prev_it);
       }
     }
 
     if (it != st.end() && r < std::numeric_limits<ll>::max() &&
-        it->l == r + 1 && it->color == c) {
+        it->l == r + 1) {
       r = it->r;
-      update_length(it->color, -(it->r - it->l + 1));
+      total_length -= (it->r - it->l + 1);
       it = st.erase(it);
     }
 
-    st.emplace_hint(it, Node{l, r, c});
-    update_length(c, r - l + 1);
+    st.emplace_hint(it, Node{l, r});
+    total_length += (r - l + 1);
   }
 
  public:
   range_set() = default;
 
   /**
-   * @brief 閉区間 [l, r] の色を削除する（無色にする）
-   * @note  l > r の場合は何もしない
+   * @brief 地点 x を削除する
    *
    * ```cpp
-   * rs.erase(2, 5);  // [2, 5] を無色にする
+   * rs.erase(3);
+   * ```
+   */
+  void erase(ll x) { erase(x, x); }
+
+  /**
+   * @brief 閉区間 [l, r] を削除する
+   * @note  l > r の場合は何もしない。
+   *
+   * ```cpp
+   * rs.erase(2, 5);  // [2, 5] を削除する
    * ```
    */
   void erase(ll l, ll r) {
     if (l > r) return;
-    erase_impl(l, r, [](ll, ll, const Color&) {});
+    erase_impl(l, r, [](ll, ll) {});
   }
 
   /**
-   * @brief 閉区間 [l, r] の色を削除し、消えた区間ごとにコールバックを呼ぶ
-   * @note  実際に色が塗られていた区間のみ左から昇順に呼ばれる。
+   * @brief 閉区間 [l, r] を削除し、消えた区間ごとにコールバックを呼ぶ
+   * @note  実際に含まれていた区間のみ左から昇順に呼ばれる。
    *        l > r の場合は何もしない。
    *        コールバック内からこの range_set 自身を参照・変更しないこと。
    *
    * ```cpp
-   * rs.erase(2, 5, [&](long long l, long long r,
-   *                    const std::optional<int>& old_c,
-   *                    const std::optional<int>& new_c) {
-   *   // old_c は常に値あり、new_c は常に std::nullopt
+   * rs.erase(2, 5, [&](long long l, long long r) {
    *   long long len = r - l + 1;
-   *   sum -= len * (*old_c);
+   *   removed_sum += len;
    * });
    * ```
    */
   template <typename F>
-  void erase(ll l, ll r, F&& on_change) {
+  void erase(ll l, ll r, F&& on_erased) {
     if (l > r) return;
-    const std::optional<Color> none = std::nullopt;
-    erase_impl(l, r, [&](ll el, ll er, const Color& nc) {
-      on_change(el, er, std::optional<Color>(nc), none);
-    });
+    erase_impl(l, r, [&](ll el, ll er) { on_erased(el, er); });
   }
 
   /**
-   * @brief 閉区間 [l, r] を色 c で塗りつぶす（既存の色は上書き）
-   * @note  両隣に同じ色 c の区間があれば自動で結合される。
+   * @brief 地点 x を追加する
+   *
+   * ```cpp
+   * rs.insert(3);
+   * ```
+   */
+  void insert(ll x) { insert(x, x); }
+
+  /**
+   * @brief 閉区間 [l, r] を追加する
+   * @note  両隣に隣接する区間があれば自動で結合される。
    *        l > r の場合は何もしない。
    *
    * ```cpp
-   * rs.assign(1, 5, 10);  // [1, 5] を色 10 で塗る
+   * rs.insert(1, 5);  // [1, 5] を追加する
    * ```
    */
-  void assign(ll l, ll r, const Color& c) {
+  void insert(ll l, ll r) {
     if (l > r) return;
-    erase_impl(l, r, [](ll, ll, const Color&) {});
-    insert_and_merge(l, r, c);
+    erase_impl(l, r, [](ll, ll) {});
+    insert_and_merge(l, r);
   }
 
   /**
-   * @brief 閉区間 [l, r] を色 c
-   * で塗りつぶし、変化した区間ごとにコールバックを呼ぶ
+   * @brief 閉区間 [l, r] を追加し、新規に追加された区間ごとにコールバックを呼ぶ
    * @note
-   * 実際に色が変わった区間のみ左から昇順に呼ばれる（同色上書きはスキップ）。 l
-   * > r の場合は何もしない。 コールバック内からこの range_set
-   * 自身を参照・変更しないこと。
+   * もともと含まれていなかった区間のみ左から昇順に呼ばれる（既存部分はスキップ）。
+   *        l > r の場合は何もしない。
+   *        コールバック内からこの range_set 自身を参照・変更しないこと。
    *
    * ```cpp
-   * rs.assign(1, 5, 10, [&](long long l, long long r,
-   *                         const std::optional<int>& old_c,
-   *                         const std::optional<int>& new_c) {
+   * rs.insert(1, 5, [&](long long l, long long r) {
    *   long long len = r - l + 1;
-   *   if (old_c) sum -= len * (*old_c);  // 元の色があった場合
-   *   if (new_c) sum += len * (*new_c);  // new_c は常に色 c
+   *   added_sum += len;
    * });
    * ```
    */
   template <typename F>
-  void assign(ll l, ll r, const Color& c, F&& on_change) {
+  void insert(ll l, ll r, F&& on_inserted) {
     if (l > r) return;
 
     ll cur = l;
     bool finished = false;
-    const std::optional<Color> new_c(c);
-    const std::optional<Color> none = std::nullopt;
 
-    erase_impl(l, r, [&](ll el, ll er, const Color& nc) {
+    erase_impl(l, r, [&](ll el, ll er) {
       if (cur < el) {
-        on_change(cur, el - 1, none, new_c);
-      }
-      if (nc != c) {
-        on_change(el, er, std::optional<Color>(nc), new_c);
+        on_inserted(cur, el - 1);
       }
       if (er == r) {
         finished = true;
@@ -207,20 +193,20 @@ class range_set {
     });
 
     if (!finished) {
-      on_change(cur, r, none, new_c);
+      on_inserted(cur, r);
     }
 
-    insert_and_merge(l, r, c);
+    insert_and_merge(l, r);
   }
 
   /**
-   * @brief 地点 x を含む同色の連続区間 {l, r, color} を返す
-   * @note  無色の場合は std::nullopt を返す。直接 *
+   * @brief 地点 x を含む連続区間 {l, r} を返す
+   * @note  含まれていない場合は std::nullopt を返す。直接 *
    * を付ける前に有無を確認すること。
    *
    * ```cpp
    * if (auto node = rs.get_node(3)) {
-   *   auto [l, r, col] = *node;
+   *   auto [l, r] = *node;
    * }
    * ```
    */
@@ -236,29 +222,23 @@ class range_set {
   }
 
   /**
-   * @brief 地点 x の色を取得する
-   * @note  無色の場合は std::nullopt を返す。
+   * @brief 地点 x が集合に含まれているか判定する
    *
    * ```cpp
-   * if (auto c = rs.get_color(3)) {
-   *   int col = *c;
-   * }
+   * if (rs.contains(3)) { ... }
    * ```
    */
-  std::optional<Color> get_color(ll x) const {
-    if (auto node = get_node(x)) return node->color;
-    return std::nullopt;
-  }
+  bool contains(ll x) const { return get_node(x).has_value(); }
 
   /**
-   * @brief 閉区間 [l, r] に1箇所以上色が塗られているか判定する
+   * @brief 閉区間 [l, r] に1箇所以上含まれているか判定する
    * @note  l > r の場合は false を返す。
    *
    * ```cpp
-   * if (rs.is_colored_any(2, 6)) { ... }
+   * if (rs.contains_any(2, 6)) { ... }
    * ```
    */
-  bool is_colored_any(ll l, ll r) const {
+  bool contains_any(ll l, ll r) const {
     if (l > r) return false;
 
     auto it = st.lower_bound(l);
@@ -268,15 +248,14 @@ class range_set {
   }
 
   /**
-   * @brief 閉区間 [l, r] が単一の同じ色で完全に塗られているか判定する
+   * @brief 閉区間 [l, r] が完全に含まれているか判定する
    * @note  l > r（空区間）の場合は true を返す。
-   *        異色の区間が隙間なく並んでいるだけの場合は false。
    *
    * ```cpp
-   * if (rs.is_colored_same(2, 6)) { ... }
+   * if (rs.contains_all(2, 6)) { ... }
    * ```
    */
-  bool is_colored_same(ll l, ll r) const {
+  bool contains_all(ll l, ll r) const {
     if (l > r) return true;
 
     auto it = st.upper_bound(l);
@@ -286,20 +265,20 @@ class range_set {
   }
 
   /**
-   * @brief 色 c が塗られている合計長を取得する
-   * @note  色 c が一度も塗られていない（または消えた）場合は 0 を返す。
+   * @brief x 以上で集合に含まれていない最小の整数を返す（mex）
    *
    * ```cpp
-   * long long len = rs.get_length_of_color(10);
+   * long long m = rs.mex();    // 0 以上で含まれていない最小の整数
+   * long long m2 = rs.mex(5);  // 5 以上で含まれていない最小の整数
    * ```
    */
-  ll get_length_of_color(const Color& c) const {
-    auto it = color_length.find(c);
-    return (it != color_length.end()) ? it->second : 0LL;
+  ll mex(ll x = 0) const {
+    if (auto node = get_node(x)) return node->r + 1;
+    return x;
   }
 
   /**
-   * @brief 何らかの色が塗られている全体の合計長を取得する
+   * @brief 集合に含まれている全体の合計長を取得する
    *
    * ```cpp
    * long long total = rs.get_total_length();
@@ -309,11 +288,11 @@ class range_set {
 
   /**
    * @brief 内部の set への定数参照を取得する（全区間の巡回・デバッグ用）
-   * @note  区間は座標の昇順・互いに素・隣接同色なしの状態になっている。
+   * @note  区間は座標の昇順・互いに素・隣接なしの状態になっている。
    *
    * ```cpp
-   * for (const auto& [l, r, col] : rs.get_set()) {
-   *   // [l, r] が色 col で塗られている
+   * for (const auto& [l, r] : rs.get_set()) {
+   *   // [l, r] が集合に含まれている
    * }
    * ```
    */

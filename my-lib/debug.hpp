@@ -6,6 +6,8 @@
 #ifdef _GLIBCXX_DEBUG
 template <class T, class U>
 std::ostream& operator<<(std::ostream& os, const std::pair<T, U>& p);
+template <class... Args>
+std::ostream& operator<<(std::ostream& os, const std::tuple<Args...>& t);
 template <class T>
 std::ostream& operator<<(std::ostream& os, const std::vector<T>& v);
 template <class T>
@@ -16,6 +18,19 @@ std::ostream& operator<<(std::ostream& os, const std::map<K, V>& m);
 template <class T, class U>
 std::ostream& operator<<(std::ostream& os, const std::pair<T, U>& p) {
   return os << "(" << p.first << ", " << p.second << ")";
+}
+template <class... Args>
+std::ostream& operator<<(std::ostream& os, const std::tuple<Args...>& t) {
+  os << "(";
+  if constexpr (sizeof...(Args) > 0) {
+    std::apply(
+        [&](const auto&... args) {
+          size_t i = 0;
+          ((os << (i++ ? ", " : "") << args), ...);
+        },
+        t);
+  }
+  return os << ")";
 }
 template <class T>
 std::ostream& operator<<(std::ostream& os, const std::vector<T>& v) {
