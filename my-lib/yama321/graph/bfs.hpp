@@ -159,6 +159,18 @@ class bfs {
     std::reverse(path.begin(), path.end());
     return path;
   }
+
+  /**
+   * @brief 内部の隣接リストへの定数参照を取得する（巡回・デバッグ用）
+   * @note  各要素は行き先頂点番号 (int) で格納されている。
+   *
+   * ```cpp
+   * for (int to : g.get_graph()[v]) {
+   *   // v -> to の辺
+   * }
+   * ```
+   */
+  const std::vector<std::vector<int>>& get_graph() const { return graph; }
 };
 
 #endif  // BFS_HPP
