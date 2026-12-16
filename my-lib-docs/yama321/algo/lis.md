@@ -36,8 +36,8 @@ std::vector<typename Container::value_type> lis(const Container& a,
 - **引数**
   - `a`: 対象のコンテナ（`std::vector`, `std::string`, `std::array`, `std::deque` など、`value_type` と `size()` と範囲 for 文に対応するもの）
   - `strict`:
-    - `true`（デフォルト）: 狭義単調増加（$x_1 < x_2 < \dots < x_k$）
-    - `false`: 広義単調増加（$x_1 \le x_2 \le \dots \le x_k$）
+    - `true`（デフォルト）: 狭義単調増加（ $x_1 < x_2 < \dots < x_k$ ）
+    - `false`: 広義単調増加（ $x_1 \le x_2 \le \dots \le x_k$ ）
 - **戻り値**
   - 最長増加部分列の要素列を格納した `std::vector<T>`。
   - 空のコンテナが渡された場合は空の `std::vector<T>` を返します。

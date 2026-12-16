@@ -14,7 +14,7 @@
 
 | 操作 | 時間計算量 | 備考 |
 | :--- | :--- | :--- |
-| `assign(l, r, c)` / `assign(l, r, c, f)` | 償却 $O(\log N + \log C)$ | 1回あたり最悪 $O((k+1)(\log N + \log C))$（$k$ は影響を受ける区間数）+ コールバックのコスト |
+| `assign(l, r, c)` / `assign(l, r, c, f)` | 償却 $O(\log N + \log C)$ | 1回あたり最悪 $O((k+1)(\log N + \log C))$（ $k$ は影響を受ける区間数）+ コールバックのコスト |
 | `erase(l, r)` / `erase(l, r, f)` | 償却 $O(\log N + \log C)$ | 同上 |
 | `get_node(x)` / `get_color(x)` | $O(\log N)$ | |
 | `is_colored_any(l, r)` | $O(\log N)$ | |
@@ -22,7 +22,7 @@
 | `get_length_of_color(c)` | $O(\log C)$ | |
 | `get_total_length()` / `get_set()` | $O(1)$ | |
 
-- **空間計算量**: $O(N + C)$（$Q$ 回の操作後でも $N = O(Q)$）
+- **空間計算量**: $O(N + C)$（ $Q$ 回の操作後でも $N = O(Q)$ ）
 
 ## 使い方
 
@@ -119,5 +119,5 @@ int main() {
 - **`is_colored_same` の仕様**: 異色の区間が隙間なく並んでいる場合は `false` です（単一の色で完全に覆われているときのみ `true`）。
 - **コールバック内での再入禁止**: `assign` / `erase` に渡すコールバック関数内から、その `color_range_set` 自身を参照（`get_node`, `get_total_length` 等）したり変更したりしないでください。内部状態が更新途中のため未定義動作や不整合が起きます。
 - **`Color` 型の要件**: 内部で `std::map<Color, ll>` と色比較を行うため、`Color` は `<` 演算子および `==` / `!=` 演算子をサポートしている必要があります。
-- **`long long` のオーバーフローに注意**: 座標に `LLONG_MIN` や `LLONG_MAX` 付近の値を使うと、区間分割時の `l - 1`, `r + 1` や区間長 `r - l + 1`・`total_length` がオーバーフローする恐れがあります。実用上は $|l|, |r| \le 10^{18}$ 程度の範囲で使用してください。
+- **`long long` のオーバーフローに注意**: 座標に `LLONG_MIN` や `LLONG_MAX` 付近の値を使うと、区間分割時の `l - 1`, `r + 1` や区間長 `r - l + 1`・`total_length` がオーバーフローする恐れがあります。実用上は $\lvert l \rvert, \lvert r \rvert \le 10^{18}$ 程度の範囲で使用してください。
 - **C++ バージョン**: `std::optional` および透過比較子 (`is_transparent`) を使用しているため **C++17 以上**が必要です。

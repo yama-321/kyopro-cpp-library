@@ -32,7 +32,7 @@
 | 関数 | 説明 |
 | :--- | :--- |
 | `__int128 cross(const P& a, const P& b)` | 外積 $a \times b = a_x b_y - a_y b_x$ を返す |
-| `bool is_upper(long long x, long long y)` | 点 $(x, y)$ が上半平面（$y > 0$ または ($y = 0$ かつ $x > 0$)）にあるか判定する |
+| `bool is_upper(long long x, long long y)` | 点 $(x, y)$ が上半平面（ $y > 0$ または ($y = 0$ かつ $x > 0$) ）にあるか判定する |
 | `bool cmp_arg(const P& a, const P& b)` | 偏角比較関数。`+x` 軸から反時計回り $[0, 2\pi)$、同偏角は原点からの距離昇順、原点 $(0, 0)$ は末尾 |
 | `void sort_by_arg(std::vector<P>& pts)` | `pts` を `cmp_arg` により偏角順にソートする |
 | `bool arg_less(const P& a, const P& b)` | 偏角のみを比較する関数（同偏角は同値、原点 $(0, 0)$ は末尾）。`std::lower_bound` 等に使用 |
@@ -78,4 +78,4 @@ int main() {
   - `is_same_arg({0, 0}, {0, 0})` は `true`、非ゼロ点との比較 `is_same_arg({0, 0}, p)` は `false` になります。
   - 尺取り法などで偏角を一周させる場合は、あらかじめ原点を取り除いておくと安全です。
 - **対応環境**: GCC / Clang の 64bit 環境拡張型 `__int128` を使用しているため、32bit 環境や MSVC ではコンパイルできません（AtCoder 等の 64bit ジャッジ環境では利用可能です）。
-- **オーバーフロー境界**: 外積と距離2乗は `__int128`（最大値 $\approx 1.7 \times 10^{38}$）で計算されるため、$|x|, |y| \le 9 \times 10^{18}$ の範囲であればオーバーフローしません（`LLONG_MIN` 同士の二乗和のみわずかに超過するため避けてください）。
+- **オーバーフロー境界**: 外積と距離2乗は `__int128`（最大値 $\approx 1.7 \times 10^{38}$ ）で計算されるため、 $\lvert x \rvert, \lvert y \rvert \le 9 \times 10^{18}$ の範囲であればオーバーフローしません（`LLONG_MIN` 同士の二乗和のみわずかに超過するため避けてください）。

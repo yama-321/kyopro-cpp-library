@@ -6,7 +6,7 @@
 
 重みなしグラフ（すべての辺の重みが 1 のグラフ）に対して、単一始点・複数始点からの最短距離計算および最短経路復元を行うクラスです。
 
-頂点番号は `0`-indexed（$[0, n - 1]$）で扱い、到達不可能な頂点の距離は `-1` として表されます。
+頂点番号は `0`-indexed（ $[0, n - 1]$ ）で扱い、到達不可能な頂点の距離は `-1` として表されます。
 
 ## 計算量
 
@@ -17,9 +17,9 @@
 | `bfs(n)` | $O(V)$ | |
 | `add_edge` / `add_undirected_edge` | 償却 $O(1)$ | |
 | `build(start)` | $O(V + E)$ | |
-| `build(starts)` | $O(V + E + |\text{starts}|)$ | |
+| `build(starts)` | $O(V + E + \lvert \text{starts} \rvert)$ | |
 | `dist(v)` / `dists()` / `reachable(v)` / `get_graph()` | $O(1)$ | |
-| `get_path(goal)` | $O(\text{dist}(goal))$（最悪 $O(V)$） | |
+| `get_path(goal)` | $O(\text{dist}(\text{goal}))$（最悪 $O(V)$ ） | |
 
 - **空間計算量**: $O(V + E)$
 

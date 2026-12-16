@@ -25,7 +25,7 @@
 
 | 関数 | 説明 |
 | :--- | :--- |
-| `std::vector<bool> sieve(int n)` | 長さ `n + 1` のテーブルを返す。`is_p[x]` は $x$ が素数なら `true`、そうでなければ `false`（$0 \le x \le n$） |
+| `std::vector<bool> sieve(int n)` | 長さ `n + 1` のテーブルを返す。`is_p[x]` は $x$ が素数なら `true`、そうでなければ `false`（ $0 \le x \le n$ ） |
 | `std::vector<int> get_primes(int n)` | $n$ 以下のすべての素数を昇順に格納した `std::vector<int>` を返す |
 
 ## 使用例

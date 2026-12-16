@@ -6,7 +6,7 @@
 
 **非負の重み付きグラフ**に対して、単一始点（初期コスト指定可）・複数始点からの最短距離計算および最短経路復元を行うダイクストラ法のクラステンプレートです。
 
-優先度付きキュー（二分ヒープ）を用いた標準的な実装で、頂点番号は `0`-indexed（$[0, n - 1]$）で扱います。
+優先度付きキュー（二分ヒープ）を用いた標準的な実装で、頂点番号は `0`-indexed（ $[0, n - 1]$ ）で扱います。
 
 ## 計算量
 
@@ -17,7 +17,7 @@
 | `dijkstra(n)` | $O(V)$ | |
 | `add_edge` / `add_undirected_edge` | 償却 $O(1)$ | |
 | `build(start, init_cost)` | $O((V + E) \log V)$ | 厳密には $O((V + E) \log E)$ |
-| `build(starts)` | $O((V + E + |\text{starts}|) \log V)$ | |
+| `build(starts)` | $O((V + E + \lvert \text{starts} \rvert) \log V)$ | |
 | `dist(v)` / `dists()` / `reachable(v)` / `get_graph()` | $O(1)$ | |
 | `get_path(goal)` | $O(\text{経路長})$（最悪 $O(V)$） | |
 
