@@ -1,6 +1,6 @@
-# 幅優先探索 / BFS (`yama321/graph/bfs.hpp`)
+# 幅優先探索 / BFS (`graph/bfs.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/graph/bfs.hpp`](../../../my-lib/yama321/graph/bfs.hpp)
+対応ヘッダ: [`my-lib/graph/bfs.hpp`](../../my-lib/graph/bfs.hpp)
 
 ## 概要
 
@@ -28,7 +28,7 @@
 ### インクルード
 
 ```cpp
-#include "yama321/graph/bfs.hpp"
+#include "graph/bfs.hpp"
 ```
 
 ### メソッド一覧
@@ -51,7 +51,7 @@
 ```cpp
 #include <iostream>
 #include <vector>
-#include "yama321/graph/bfs.hpp"
+#include "graph/bfs.hpp"
 
 int main() {
   int n = 5;

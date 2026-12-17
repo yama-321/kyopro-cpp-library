@@ -1,6 +1,6 @@
-# エラトステネスの篩 (`yama321/math/sieve.hpp`)
+# エラトステネスの篩 (`math/sieve.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/math/sieve.hpp`](../../../my-lib/yama321/math/sieve.hpp)
+対応ヘッダ: [`my-lib/math/sieve.hpp`](../../my-lib/math/sieve.hpp)
 
 ## 概要
 
@@ -18,7 +18,7 @@
 ### インクルード
 
 ```cpp
-#include "yama321/math/sieve.hpp"
+#include "math/sieve.hpp"
 ```
 
 ### 関数一覧
@@ -32,7 +32,7 @@
 
 ```cpp
 #include <iostream>
-#include "yama321/math/sieve.hpp"
+#include "math/sieve.hpp"
 
 int main() {
   int N = 30;

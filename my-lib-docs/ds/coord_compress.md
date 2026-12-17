@@ -1,6 +1,6 @@
-# 座標圧縮 (`yama321/ds/coord_compress.hpp`)
+# 座標圧縮 (`ds/coord_compress.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/ds/coord_compress.hpp`](../../../my-lib/yama321/ds/coord_compress.hpp)
+対応ヘッダ: [`my-lib/ds/coord_compress.hpp`](../../my-lib/ds/coord_compress.hpp)
 
 ## 概要
 
@@ -29,7 +29,7 @@
 ### インクルード
 
 ```cpp
-#include "yama321/ds/coord_compress.hpp"
+#include "ds/coord_compress.hpp"
 ```
 
 ### クラス宣言
@@ -58,7 +58,7 @@ class coord_compress;
 ```cpp
 #include <iostream>
 #include <vector>
-#include "yama321/ds/coord_compress.hpp"
+#include "ds/coord_compress.hpp"
 
 int main() {
   std::vector<long long> a = {100, 5, 100, 30};

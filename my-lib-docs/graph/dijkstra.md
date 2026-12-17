@@ -1,6 +1,6 @@
-# ダイクストラ法 (`yama321/graph/dijkstra.hpp`)
+# ダイクストラ法 (`graph/dijkstra.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/graph/dijkstra.hpp`](../../../my-lib/yama321/graph/dijkstra.hpp)
+対応ヘッダ: [`my-lib/graph/dijkstra.hpp`](../../my-lib/graph/dijkstra.hpp)
 
 ## 概要
 
@@ -28,7 +28,7 @@
 ### インクルード
 
 ```cpp
-#include "yama321/graph/dijkstra.hpp"
+#include "graph/dijkstra.hpp"
 ```
 
 ### クラス宣言・内部型・定数
@@ -61,7 +61,7 @@ class dijkstra;
 ```cpp
 #include <iostream>
 #include <vector>
-#include "yama321/graph/dijkstra.hpp"
+#include "graph/dijkstra.hpp"
 
 int main() {
   int n = 4;
@@ -91,7 +91,7 @@ int main() {
 ## 注意点
 
 - **負の辺重みは禁止**: 辺の重み `cost` は必ず非負（`cost >= 0`）である必要があります。負辺が含まれると誤った距離が出たり、負閉路で無限ループに陥ったりします。
-- **到達不可の値は `dijkstra<T>::INF`**: [`bfs.hpp`](./bfs.md) の `-1` や [`template.hpp`](../../template.md) の `LINF` とは値が異なります。到達判定は `g.reachable(v)` を使うか、`dijkstra<T>::INF` と比較してください。
+- **到達不可の値は `dijkstra<T>::INF`**: [`bfs.hpp`](./bfs.md) の `-1` や [`template.hpp`](../template.md) の `LINF` とは値が異なります。到達判定は `g.reachable(v)` を使うか、`dijkstra<T>::INF` と比較してください。
 - **オーバーフローと型選択**: `INF` は `std::numeric_limits<T>::max() / 4` です。`T = int` の場合 `INF` は約 $5.36 \times 10^8$ しかないため、通常はデフォルトの `dijkstra<long long>` を使用してください。また、実際の最短距離が `INF` 以上にならないよう注意してください。
 - **頂点番号は `0`-indexed**: $0 \le v < n$ の範囲で指定してください（範囲外チェックはありません）。
 - **複数始点版と初期コスト**: `build(const std::vector<int>& starts)` ではすべての始点の初期コストが `0` になります。始点ごとに異なる初期コストを設定したい場合は、超頂点を用意して各始点へ重み付き有向辺を張ってください。

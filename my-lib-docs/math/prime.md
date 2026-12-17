@@ -1,6 +1,6 @@
-# 単発の整数論関数：素数判定・約数列挙・素因数分解 (`yama321/math/prime.hpp`)
+# 単発の整数論関数：素数判定・約数列挙・素因数分解 (`math/prime.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/math/prime.hpp`](../../../my-lib/yama321/math/prime.hpp)
+対応ヘッダ: [`my-lib/math/prime.hpp`](../../my-lib/math/prime.hpp)
 
 ## 概要
 
@@ -25,7 +25,7 @@
 ### インクルード
 
 ```cpp
-#include "yama321/math/prime.hpp"
+#include "math/prime.hpp"
 ```
 
 ### 関数一覧
@@ -40,7 +40,7 @@
 
 ```cpp
 #include <iostream>
-#include "yama321/math/prime.hpp"
+#include "math/prime.hpp"
 
 int main() {
   // 素数判定

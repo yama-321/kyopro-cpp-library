@@ -1,6 +1,6 @@
-# 色付き区間 set (`yama321/ds/color_range_set.hpp`)
+# 色付き区間 set (`ds/color_range_set.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/ds/color_range_set.hpp`](../../../my-lib/yama321/ds/color_range_set.hpp)
+対応ヘッダ: [`my-lib/ds/color_range_set.hpp`](../../my-lib/ds/color_range_set.hpp)
 
 ## 概要
 
@@ -29,7 +29,7 @@
 ### インクルード
 
 ```cpp
-#include "yama321/ds/color_range_set.hpp"
+#include "ds/color_range_set.hpp"
 ```
 
 ### クラス宣言と内部型
@@ -75,7 +75,7 @@ void on_change(long long l, long long r,
 ```cpp
 #include <iostream>
 #include <optional>
-#include "yama321/ds/color_range_set.hpp"
+#include "ds/color_range_set.hpp"
 
 int main() {
   color_range_set<int> rs;

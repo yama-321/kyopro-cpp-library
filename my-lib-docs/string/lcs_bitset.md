@@ -1,6 +1,6 @@
-# Bitset 高速化 LCS 復元 (`yama321/string/lcs_bitset.hpp`)
+# Bitset 高速化 LCS 復元 (`string/lcs_bitset.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/string/lcs_bitset.hpp`](../../../my-lib/yama321/string/lcs_bitset.hpp)
+対応ヘッダ: [`my-lib/string/lcs_bitset.hpp`](../../my-lib/string/lcs_bitset.hpp)
 
 ## 概要
 
@@ -24,7 +24,7 @@
 ### インクルード
 
 ```cpp
-#include "yama321/string/lcs_bitset.hpp"
+#include "string/lcs_bitset.hpp"
 ```
 
 ### 関数シグネチャ
@@ -44,7 +44,7 @@ inline std::string lcs_bitset(std::string_view s, std::string_view t);
 ```cpp
 #include <iostream>
 #include <string>
-#include "yama321/string/lcs_bitset.hpp"
+#include "string/lcs_bitset.hpp"
 
 int main() {
   std::string s = "abcbdab";

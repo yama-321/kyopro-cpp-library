@@ -1,6 +1,6 @@
-# 拡張ユークリッドの互除法 (`yama321/math/ext_gcd.hpp`)
+# 拡張ユークリッドの互除法 (`math/ext_gcd.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/math/ext_gcd.hpp`](../../../my-lib/yama321/math/ext_gcd.hpp)
+対応ヘッダ: [`my-lib/math/ext_gcd.hpp`](../../my-lib/math/ext_gcd.hpp)
 
 ## 概要
 
@@ -26,7 +26,7 @@ $$
 ### インクルード
 
 ```cpp
-#include "yama321/math/ext_gcd.hpp"
+#include "math/ext_gcd.hpp"
 ```
 
 ### 関数シグネチャ
@@ -45,7 +45,7 @@ inline long long ext_gcd(long long a, long long b, long long& x, long long& y);
 
 ```cpp
 #include <iostream>
-#include "yama321/math/ext_gcd.hpp"
+#include "math/ext_gcd.hpp"
 
 int main() {
   // 1. ax + by = gcd(a, b) を解く

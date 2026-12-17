@@ -1,6 +1,6 @@
-# ランレングス圧縮 / RLE (`yama321/algo/rle.hpp`)
+# ランレングス圧縮 / RLE (`algo/rle.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/algo/rle.hpp`](../../../my-lib/yama321/algo/rle.hpp)
+対応ヘッダ: [`my-lib/algo/rle.hpp`](../../my-lib/algo/rle.hpp)
 
 ## 概要
 
@@ -20,7 +20,7 @@
 ### インクルード
 
 ```cpp
-#include "yama321/algo/rle.hpp"
+#include "algo/rle.hpp"
 ```
 
 ### 関数シグネチャ
@@ -43,7 +43,7 @@ std::vector<std::pair<typename Container::value_type, long long>> rle_build(
 #include <iostream>
 #include <string>
 #include <vector>
-#include "yama321/algo/rle.hpp"
+#include "algo/rle.hpp"
 
 int main() {
   std::vector<int> a = {1, 1, 2, 2, 2, 1};

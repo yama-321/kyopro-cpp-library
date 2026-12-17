@@ -1,6 +1,6 @@
-# グリッド探索ユーティリティ (`yama321/graph/grid.hpp`)
+# グリッド探索ユーティリティ (`graph/grid.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/graph/grid.hpp`](../../../my-lib/yama321/graph/grid.hpp)
+対応ヘッダ: [`my-lib/graph/grid.hpp`](../../my-lib/graph/grid.hpp)
 
 ## 概要
 
@@ -15,7 +15,7 @@
 ### インクルード
 
 ```cpp
-#include "yama321/graph/grid.hpp"
+#include "graph/grid.hpp"
 ```
 
 ※ ヘッダ末尾で `using namespace grid;` が記述されているため、`grid::` を付けずにそのまま利用できます。
@@ -52,8 +52,8 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include "yama321/graph/bfs.hpp"
-#include "yama321/graph/grid.hpp"
+#include "graph/bfs.hpp"
+#include "graph/grid.hpp"
 
 int main() {
   int H = 3, W = 4;

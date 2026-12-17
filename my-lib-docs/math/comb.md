@@ -1,6 +1,6 @@
-# 二項係数・順列・階乗 (`yama321/math/comb.hpp`)
+# 二項係数・順列・階乗 (`math/comb.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/math/comb.hpp`](../../../my-lib/yama321/math/comb.hpp)
+対応ヘッダ: [`my-lib/math/comb.hpp`](../../my-lib/math/comb.hpp)
 
 ## 概要
 
@@ -37,7 +37,7 @@
 ### インクルード
 
 ```cpp
-#include "yama321/math/comb.hpp"
+#include "math/comb.hpp"
 ```
 
 ### クラス宣言とメソッド一覧
@@ -61,7 +61,7 @@ struct Comb;
 ```cpp
 #include <atcoder/modint>
 #include <iostream>
-#include "yama321/math/comb.hpp"
+#include "math/comb.hpp"
 
 int main() {
   // 1. modint での使用（動的拡張）

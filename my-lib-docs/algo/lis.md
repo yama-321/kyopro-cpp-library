@@ -1,6 +1,6 @@
-# 最長増加部分列 / LIS (`yama321/algo/lis.hpp`)
+# 最長増加部分列 / LIS (`algo/lis.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/algo/lis.hpp`](../../../my-lib/yama321/algo/lis.hpp)
+対応ヘッダ: [`my-lib/algo/lis.hpp`](../../my-lib/algo/lis.hpp)
 
 ## 概要
 
@@ -22,7 +22,7 @@
 ### インクルード
 
 ```cpp
-#include "yama321/algo/lis.hpp"
+#include "algo/lis.hpp"
 ```
 
 ### 関数シグネチャ
@@ -49,7 +49,7 @@ std::vector<typename Container::value_type> lis(const Container& a,
 #include <iostream>
 #include <string>
 #include <vector>
-#include "yama321/algo/lis.hpp"
+#include "algo/lis.hpp"
 
 int main() {
   std::vector<int> a = {3, 1, 4, 1, 5, 9, 2, 6};

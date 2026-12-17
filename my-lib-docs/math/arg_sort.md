@@ -1,6 +1,6 @@
-# 整数座標の偏角ソート・偏角比較 (`yama321/math/arg_sort.hpp`)
+# 整数座標の偏角ソート・偏角比較 (`math/arg_sort.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/math/arg_sort.hpp`](../../../my-lib/yama321/math/arg_sort.hpp)
+対応ヘッダ: [`my-lib/math/arg_sort.hpp`](../../my-lib/math/arg_sort.hpp)
 
 ## 概要
 
@@ -22,7 +22,7 @@
 ### インクルード
 
 ```cpp
-#include "yama321/math/arg_sort.hpp"
+#include "math/arg_sort.hpp"
 ```
 
 ### 関数一覧
@@ -45,7 +45,7 @@
 #include <iostream>
 #include <utility>
 #include <vector>
-#include "yama321/math/arg_sort.hpp"
+#include "math/arg_sort.hpp"
 
 int main() {
   using P = std::pair<long long, long long>;

@@ -1,6 +1,6 @@
-# 任意桁数の進数変換 (`yama321/math/base.hpp`)
+# 任意桁数の進数変換 (`math/base.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/math/base.hpp`](../../../my-lib/yama321/math/base.hpp)
+対応ヘッダ: [`my-lib/math/base.hpp`](../../my-lib/math/base.hpp)
 
 ## 概要
 
@@ -22,7 +22,7 @@
 ### インクルード
 
 ```cpp
-#include "yama321/math/base.hpp"
+#include "math/base.hpp"
 ```
 
 ### 関数シグネチャ
@@ -44,7 +44,7 @@ inline std::string base_convert(const std::string& s, int from_base, int to_base
 ```cpp
 #include <iostream>
 #include <string>
-#include "yama321/math/base.hpp"
+#include "math/base.hpp"
 
 int main() {
   std::cout << base_convert("255", 10, 16) << "\n";        // FF

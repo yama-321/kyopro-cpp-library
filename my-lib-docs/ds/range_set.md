@@ -1,6 +1,6 @@
-# 区間 set (`yama321/ds/range_set.hpp`)
+# 区間 set (`ds/range_set.hpp`)
 
-対応ヘッダ: [`my-lib/yama321/ds/range_set.hpp`](../../../my-lib/yama321/ds/range_set.hpp)
+対応ヘッダ: [`my-lib/ds/range_set.hpp`](../../my-lib/ds/range_set.hpp)
 
 ## 概要
 
@@ -28,7 +28,7 @@
 ### インクルード
 
 ```cpp
-#include "yama321/ds/range_set.hpp"
+#include "ds/range_set.hpp"
 ```
 
 ### クラスと内部型
@@ -59,7 +59,7 @@
 
 ```cpp
 #include <iostream>
-#include "yama321/ds/range_set.hpp"
+#include "ds/range_set.hpp"
 
 int main() {
   range_set rs;
