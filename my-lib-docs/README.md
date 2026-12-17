@@ -22,6 +22,7 @@
 | :--- | :--- | :--- |
 | [color_range_set.md](./ds/color_range_set.md) | [`my-lib/ds/color_range_set.hpp`](../my-lib/ds/color_range_set.hpp) | 色付き閉区間 `[l, r]` を管理する区間 set（コールバック対応） |
 | [coord_compress.md](./ds/coord_compress.md) | [`my-lib/ds/coord_compress.hpp`](../my-lib/ds/coord_compress.hpp) | 遅延初期化対応の座標圧縮 |
+| [ordered_multiset.md](./ds/ordered_multiset.md) | [`my-lib/ds/ordered_multiset.hpp`](../my-lib/ds/ordered_multiset.hpp) | 順序統計木ベースの重複許容 ordered_multiset（`get`・`count`・`erase_one`・ランダムアクセスイテレータ対応） |
 | [ordered_set.md](./ds/ordered_set.md) | [`my-lib/ds/ordered_set.hpp`](../my-lib/ds/ordered_set.hpp) | 順序統計木ベースの ordered_set（`get`・ランダムアクセスイテレータ対応） |
 | [range_set.md](./ds/range_set.md) | [`my-lib/ds/range_set.hpp`](../my-lib/ds/range_set.hpp) | 閉区間 `[l, r]` を管理する区間 set（`mex`・コールバック対応） |
 

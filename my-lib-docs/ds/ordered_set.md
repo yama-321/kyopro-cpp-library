@@ -91,6 +91,6 @@ int main() {
 
 - **GCC / libstdc++ 専用**: 内部で `<ext/pb_ds/assoc_container.hpp>` および `<ext/pb_ds/tree_policy.hpp>` を使用しているため、GCC（libstdc++）環境が必要です（AtCoder などのジャッジ環境では利用可能）。
 - **C++ バージョン**: `<compare>`, `<concepts>`, `requires` 節、三方比較演算子 `<=>` を使用しているため **C++20 以上**が必要です。
-- **重複要素は保持しない**: `std::set` と同様にキーは一意です。重複を許す多重集合（multiset）として使いたい場合は、`std::pair<T, int>` のように一意な ID を付与して格納してください（`std::less_equal<T>` を渡すと `erase` や `order_of_key` の挙動が壊れるため非推奨）。
+- **重複要素は保持しない**: `std::set` と同様にキーは一意です。重複を許す多重集合（multiset）として使いたい場合は [`ordered_multiset.hpp`](./ordered_multiset.md) を使用してください（`std::less_equal<T>` を渡すと `erase` や `order_of_key` の挙動が壊れるため非推奨）。
 - **`get(i)` およびイテレータ演算の範囲チェック**: `get(i)` では `0 <= i < size()`、イテレータの `+=` / `-=` では移動後の位置が `0 <= idx <= size()` であることを `assert` で検査します。
 - **`swap` やムーブ後のイテレータ**: `Iterator` は内部 `tree` へのポインタを保持しているため、コンテナをムーブ・破棄した後のイテレータや、`swap` を跨いだイテレータは使用しないでください。
