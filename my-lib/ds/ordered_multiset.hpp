@@ -10,6 +10,7 @@
 #include <initializer_list>
 #include <iterator>
 #include <limits>
+#include <ostream>
 #include <utility>
 
 #include "ordered_set.hpp"
@@ -37,6 +38,14 @@ class ordered_multiset {
   struct Entry {
     T value;
     std::uint64_t id;
+
+    friend std::ostream& operator<<(std::ostream& os, const Entry& e) {
+      if constexpr (requires(std::ostream& s, const T& v) { s << v; }) {
+        return os << '(' << e.value << ", " << e.id << ')';
+      } else {
+        return os << "(?, " << e.id << ')';
+      }
+    }
   };
 
   struct EntryCompare {

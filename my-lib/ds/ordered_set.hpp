@@ -11,6 +11,7 @@
 #include <functional>
 #include <initializer_list>
 #include <iterator>
+#include <ostream>
 #include <utility>
 
 /**
@@ -28,9 +29,46 @@
 template <typename T, typename Compare = std::less<T>>
 class ordered_set {
  private:
+#ifdef _GLIBCXX_DEBUG
+  struct Key {
+    T value;
+
+    friend std::ostream& operator<<(std::ostream& os, const Key& k) {
+      if constexpr (requires(std::ostream& s, const T& v) { s << v; }) {
+        return os << k.value;
+      } else {
+        return os << '?';
+      }
+    }
+  };
+
+  struct KeyCompare {
+    Compare comp;
+
+    KeyCompare() = default;
+    explicit KeyCompare(const Compare& comp) : comp(comp) {}
+
+    bool operator()(const Key& a, const Key& b) const {
+      return comp(a.value, b.value);
+    }
+  };
+
+  using Base = __gnu_pbds::tree<Key, __gnu_pbds::null_type, KeyCompare,
+                                __gnu_pbds::rb_tree_tag,
+                                __gnu_pbds::tree_order_statistics_node_update>;
+
+  static const T& unwrap(const Key& k) { return k.value; }
+  static Key wrap(const T& x) { return Key{x}; }
+  static KeyCompare wrap_comp(const Compare& comp) { return KeyCompare(comp); }
+#else
   using Base = __gnu_pbds::tree<T, __gnu_pbds::null_type, Compare,
                                 __gnu_pbds::rb_tree_tag,
                                 __gnu_pbds::tree_order_statistics_node_update>;
+
+  static const T& unwrap(const T& x) { return x; }
+  static const T& wrap(const T& x) { return x; }
+  static const Compare& wrap_comp(const Compare& comp) { return comp; }
+#endif
 
   Base tree;
 
@@ -64,8 +102,8 @@ class ordered_set {
 
     Iterator() = default;
 
-    reference operator*() const { return *it; }
-    pointer operator->() const { return &(*it); }
+    reference operator*() const { return unwrap(*it); }
+    pointer operator->() const { return &unwrap(*it); }
 
     Iterator& operator++() {
       ++it;
@@ -149,16 +187,16 @@ class ordered_set {
 
   ordered_set() = default;
 
-  explicit ordered_set(const Compare& comp) : tree(comp) {}
+  explicit ordered_set(const Compare& comp) : tree(wrap_comp(comp)) {}
 
   template <typename InputIt>
   ordered_set(InputIt first, InputIt last, const Compare& comp = Compare())
-      : tree(comp) {
+      : tree(wrap_comp(comp)) {
     insert(first, last);
   }
 
   ordered_set(std::initializer_list<T> init, const Compare& comp = Compare())
-      : tree(comp) {
+      : tree(wrap_comp(comp)) {
     insert(init);
   }
 
@@ -201,14 +239,14 @@ class ordered_set {
    * ```
    */
   std::pair<iterator, bool> insert(const T& x) {
-    auto [it, ok] = tree.insert(x);
+    auto [it, ok] = tree.insert(wrap(x));
     return {Iterator(&tree, it), ok};
   }
 
   /// 範囲 [first, last) の要素を挿入する
   template <typename InputIt>
   void insert(InputIt first, InputIt last) {
-    for (; first != last; ++first) tree.insert(*first);
+    for (; first != last; ++first) tree.insert(wrap(*first));
   }
 
   /// 初期化子リストの要素を挿入する
@@ -232,7 +270,7 @@ class ordered_set {
   }
 
   /// 値 x を削除し、削除された要素数 (0 または 1) を返す
-  size_type erase(const T& x) { return tree.erase(x) ? 1 : 0; }
+  size_type erase(const T& x) { return tree.erase(wrap(x)) ? 1 : 0; }
 
   /// 他の ordered_set と内容を交換する
   void swap(ordered_set& other) { tree.swap(other.tree); }
@@ -241,23 +279,25 @@ class ordered_set {
 
   /// 値 x の個数 (0 または 1) を返す
   size_type count(const T& x) const {
-    return tree.find(x) != tree.end() ? 1 : 0;
+    return tree.find(wrap(x)) != tree.end() ? 1 : 0;
   }
 
   /// 値 x が集合に含まれているか判定する
-  bool contains(const T& x) const { return tree.find(x) != tree.end(); }
+  bool contains(const T& x) const { return tree.find(wrap(x)) != tree.end(); }
 
   /// 値 x を検索し、見つかればそのイテレータ、なければ end() を返す
-  iterator find(const T& x) const { return Iterator(&tree, tree.find(x)); }
+  iterator find(const T& x) const {
+    return Iterator(&tree, tree.find(wrap(x)));
+  }
 
   /// x 以上の最小要素へのイテレータを返す
   iterator lower_bound(const T& x) const {
-    return Iterator(&tree, tree.lower_bound(x));
+    return Iterator(&tree, tree.lower_bound(wrap(x)));
   }
 
   /// x より大きい最小要素へのイテレータを返す
   iterator upper_bound(const T& x) const {
-    return Iterator(&tree, tree.upper_bound(x));
+    return Iterator(&tree, tree.upper_bound(wrap(x)));
   }
 
   /// {lower_bound(x), upper_bound(x)} を返す
@@ -275,7 +315,7 @@ class ordered_set {
    */
   const T& get(size_type i) const {
     assert(i < size());
-    return *tree.find_by_order(i);
+    return unwrap(*tree.find_by_order(i));
   }
 
   // コンテナ同士の比較（C++20: ==, !=, <, <=, >, >=, <=>）
@@ -286,7 +326,10 @@ class ordered_set {
     }
   {
     return lhs.size() == rhs.size() &&
-           std::equal(lhs.tree.begin(), lhs.tree.end(), rhs.tree.begin());
+           std::equal(lhs.tree.begin(), lhs.tree.end(), rhs.tree.begin(),
+                      [](const auto& a, const auto& b) {
+                        return unwrap(a) == unwrap(b);
+                      });
   }
 
   friend auto operator<=>(const ordered_set& lhs, const ordered_set& rhs)
@@ -297,7 +340,9 @@ class ordered_set {
   {
     return std::lexicographical_compare_three_way(
         lhs.tree.begin(), lhs.tree.end(), rhs.tree.begin(), rhs.tree.end(),
-        [](const T& a, const T& b) {
+        [](const auto& raw_a, const auto& raw_b) {
+          const T& a = unwrap(raw_a);
+          const T& b = unwrap(raw_b);
           if constexpr (std::three_way_comparable<T>) {
             return a <=> b;
           } else {
