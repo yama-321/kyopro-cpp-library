@@ -75,6 +75,13 @@ void print(const H& h, const T&... t) {
   cout << '\n';
 }
 inline void print() { cout << '\n'; }
+template <class H, class... T>
+void print_flush(const H& h, const T&... t) {
+  cout << h;
+  ((cout << ' ' << t), ...);
+  cout << endl;
+}
+inline void print_flush() { cout << endl; }
 template <class... A>
 void print_sp(const A&... a) {
   ((cout << a << ' '), ...);
