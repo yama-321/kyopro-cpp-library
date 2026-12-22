@@ -9,21 +9,52 @@
 /**
  * @brief 二項係数・順列・階乗（型宣言＋動的拡張方式）
  *
- * Usage:
- *   Comb<mint> comb;            // modint で宣言（long long なら Comb<long long> comb;）
- *   mint a = comb(10, 3);       // nCr（足りない分だけ自動で階乗を増やす）
- *   mint p = comb.perm(10, 3);  // nPr
- *   mint h = comb.homo(10, 3);  // nHr（重複組み合わせ）
- *   mint f = comb.fact(10);     // n!
- *   mint inv = comb.ifact(10);  // (n!)^(-1)
+ * ```cpp
+ * // 簡易インターフェース（グローバル・関数内のどちらでも宣言可能）
+ * comb_init(mint998);           // 事前確保サイズ指定: comb_init(mint998, 200000);
+ * auto a = comb(10, 3);         // nCr（足りない分だけ自動で階乗を増やす）
+ * auto p = perm(10, 3);         // nPr
+ * auto h = homo(10, 3);         // nHr（重複組み合わせ）
+ * auto f = fact(10);            // n!
+ * auto inv = ifact(10);         // (n!)^(-1)（modint 用）
+ *
+ * // 複数の型を同時に使いたい場合は Comb<T> を直接宣言可能
+ * Comb<long long> comb_ll;
+ * long long v = comb_ll(60, 30);
+ * ```
  */
+template <typename T, typename = void>
+struct _comb_has_mod : std::false_type {};
+
+template <typename T>
+struct _comb_has_mod<T, std::void_t<decltype(T::mod())>> : std::true_type {};
+
 template <typename T>
 struct Comb {
  private:
   mutable std::vector<T> _fact = {T(1)};
   mutable std::vector<T> _ifact = {T(1)};
+  mutable int _mod = []() {
+    if constexpr (_comb_has_mod<T>::value) {
+      return static_cast<int>(T::mod());
+    } else {
+      return 0;
+    }
+  }();
+
+  void sync_mod() const {
+    if constexpr (_comb_has_mod<T>::value) {
+      int cur_mod = static_cast<int>(T::mod());
+      if (_mod != cur_mod) {
+        _mod = cur_mod;
+        _fact = {T(1)};
+        _ifact = {T(1)};
+      }
+    }
+  }
 
   void extend(int n) const {
+    sync_mod();
     int cur = static_cast<int>(_fact.size());
     if (n < cur) return;
     _fact.resize(n + 1);
@@ -112,5 +143,27 @@ struct Comb {
     return _ifact[ni];
   }
 };
+
+#define _COMB_INIT_IMPL(T, n)                                                \
+  static Comb<T> _comb_inst(n);                                              \
+  [[maybe_unused]] auto comb = [](long long _n, long long _r) {              \
+    return _comb_inst(_n, _r);                                               \
+  };                                                                         \
+  [[maybe_unused]] auto perm = [](long long _n, long long _r) {              \
+    return _comb_inst.perm(_n, _r);                                          \
+  };                                                                         \
+  [[maybe_unused]] auto homo = [](long long _n, long long _r) {              \
+    return _comb_inst.homo(_n, _r);                                          \
+  };                                                                         \
+  [[maybe_unused]] auto fact = [](long long _n) {                            \
+    return _comb_inst.fact(_n);                                              \
+  };                                                                         \
+  [[maybe_unused]] auto ifact = [](auto _n) { return _comb_inst.ifact(_n); }
+
+#define _COMB_INIT_1(T) _COMB_INIT_IMPL(T, 0)
+#define _COMB_INIT_2(T, n) _COMB_INIT_IMPL(T, n)
+#define _GET_COMB_INIT(_1, _2, NAME, ...) NAME
+#define comb_init(...) \
+  _GET_COMB_INIT(__VA_ARGS__, _COMB_INIT_2, _COMB_INIT_1, 0)(__VA_ARGS__)
 
 #endif  // COMB_HPP
