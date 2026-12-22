@@ -8,34 +8,31 @@
 
 /**
  * @brief 二項係数・順列・階乗（型宣言＋動的拡張方式）
+ * @note  modint 等の非整数型では階乗・逆元テーブルを必要に応じて動的拡張し、
+ *        long long 等の組み込み整数型では std::gcd で約分しながら直接計算する。
  *
  * ```cpp
- * // 簡易インターフェース（グローバル・関数内のどちらでも宣言可能）
- * comb_init(mint998);           // 事前確保サイズ指定: comb_init(mint998, 200000);
- * auto a = comb(10, 3);         // nCr（足りない分だけ自動で階乗を増やす）
- * auto p = perm(10, 3);         // nPr
- * auto h = homo(10, 3);         // nHr（重複組み合わせ）
- * auto f = fact(10);            // n!
- * auto inv = ifact(10);         // (n!)^(-1)（modint 用）
- *
- * // 複数の型を同時に使いたい場合は Comb<T> を直接宣言可能
- * Comb<long long> comb_ll;
- * long long v = comb_ll(60, 30);
+ * Comb<mint> c;             // modint で宣言（long long なら Comb<long long> c;）
+ * mint a = c.comb(10, 3);   // nCr（足りない分だけ自動で階乗を増やす）
+ * mint p = c.perm(10, 3);   // nPr
+ * mint h = c.homo(10, 3);   // nHr（重複組み合わせ）
+ * mint f = c.fact(10);      // n!
+ * mint inv = c.ifact(10);   // (n!)^(-1)
  * ```
  */
-template <typename T, typename = void>
-struct _comb_has_mod : std::false_type {};
-
-template <typename T>
-struct _comb_has_mod<T, std::void_t<decltype(T::mod())>> : std::true_type {};
-
 template <typename T>
 struct Comb {
  private:
+  template <typename U, typename = void>
+  struct has_mod : std::false_type {};
+
+  template <typename U>
+  struct has_mod<U, std::void_t<decltype(U::mod())>> : std::true_type {};
+
   mutable std::vector<T> _fact = {T(1)};
   mutable std::vector<T> _ifact = {T(1)};
   mutable int _mod = []() {
-    if constexpr (_comb_has_mod<T>::value) {
+    if constexpr (has_mod<T>::value) {
       return static_cast<int>(T::mod());
     } else {
       return 0;
@@ -43,7 +40,7 @@ struct Comb {
   }();
 
   void sync_mod() const {
-    if constexpr (_comb_has_mod<T>::value) {
+    if constexpr (has_mod<T>::value) {
       int cur_mod = static_cast<int>(T::mod());
       if (_mod != cur_mod) {
         _mod = cur_mod;
@@ -69,14 +66,30 @@ struct Comb {
   }
 
  public:
+  /**
+   * @brief Comb を構築する
+   * @note  modint 等の非整数型で n > 0 を指定するとサイズ n まで事前計算する。
+   *
+   * ```cpp
+   * Comb<mint> c;          // 動的拡張
+   * Comb<mint> c2(200000); // サイズ 200000 まで事前確保
+   * ```
+   */
   Comb(int n = 0) {
     if constexpr (!std::is_integral_v<T>) {
       if (n > 0) extend(n);
     }
   }
 
-  /// 二項係数 nCr
-  T operator()(long long n, long long r) const {
+  /**
+   * @brief 二項係数 nCr を返す
+   * @note  r < 0 または n < r の場合は 0 を返す。
+   *
+   * ```cpp
+   * auto a = c.comb(10, 3);  // 120
+   * ```
+   */
+  T comb(long long n, long long r) const {
     if (r < 0 || n < r) return T(0);
     if constexpr (std::is_integral_v<T>) {
       if (r > n - r) r = n - r;
@@ -98,7 +111,14 @@ struct Comb {
     }
   }
 
-  /// 順列 nPr
+  /**
+   * @brief 順列 nPr を返す
+   * @note  r < 0 または n < r の場合は 0 を返す。
+   *
+   * ```cpp
+   * auto p = c.perm(10, 3);  // 720
+   * ```
+   */
   T perm(long long n, long long r) const {
     if (r < 0 || n < r) return T(0);
     if constexpr (std::is_integral_v<T>) {
@@ -113,14 +133,28 @@ struct Comb {
     }
   }
 
-  /// 重複組み合わせ nHr = (n + r - 1)Cr
+  /**
+   * @brief 重複組み合わせ nHr = (n + r - 1)Cr を返す
+   * @note  n == 0 && r == 0 なら 1、n <= 0 または r < 0 なら 0 を返す。
+   *
+   * ```cpp
+   * auto h = c.homo(10, 3);  // 220 (12C3)
+   * ```
+   */
   T homo(long long n, long long r) const {
     if (n == 0 && r == 0) return T(1);
     if (n <= 0 || r < 0) return T(0);
-    return (*this)(n + r - 1, r);
+    return comb(n + r - 1, r);
   }
 
-  /// 階乗 n!
+  /**
+   * @brief 階乗 n! を返す
+   * @note  n >= 0 であること。
+   *
+   * ```cpp
+   * auto f = c.fact(5);  // 120
+   * ```
+   */
   T fact(long long n) const {
     assert(n >= 0);
     if constexpr (std::is_integral_v<T>) {
@@ -134,7 +168,14 @@ struct Comb {
     }
   }
 
-  /// 階乗の逆元 (n!)^(-1) （modint 用）
+  /**
+   * @brief 階乗の逆元 (n!)^(-1) を返す（modint 用）
+   * @note  n >= 0 であること。組み込み整数型では使用不可。
+   *
+   * ```cpp
+   * auto inv = c.ifact(5);
+   * ```
+   */
   T ifact(long long n) const {
     assert(n >= 0);
     static_assert(!std::is_integral_v<T>, "ifact requires a modular type");
@@ -143,27 +184,5 @@ struct Comb {
     return _ifact[ni];
   }
 };
-
-#define _COMB_INIT_IMPL(T, n)                                                \
-  static Comb<T> _comb_inst(n);                                              \
-  [[maybe_unused]] auto comb = [](long long _n, long long _r) {              \
-    return _comb_inst(_n, _r);                                               \
-  };                                                                         \
-  [[maybe_unused]] auto perm = [](long long _n, long long _r) {              \
-    return _comb_inst.perm(_n, _r);                                          \
-  };                                                                         \
-  [[maybe_unused]] auto homo = [](long long _n, long long _r) {              \
-    return _comb_inst.homo(_n, _r);                                          \
-  };                                                                         \
-  [[maybe_unused]] auto fact = [](long long _n) {                            \
-    return _comb_inst.fact(_n);                                              \
-  };                                                                         \
-  [[maybe_unused]] auto ifact = [](auto _n) { return _comb_inst.ifact(_n); }
-
-#define _COMB_INIT_1(T) _COMB_INIT_IMPL(T, 0)
-#define _COMB_INIT_2(T, n) _COMB_INIT_IMPL(T, n)
-#define _GET_COMB_INIT(_1, _2, NAME, ...) NAME
-#define comb_init(...) \
-  _GET_COMB_INIT(__VA_ARGS__, _COMB_INIT_2, _COMB_INIT_1, 0)(__VA_ARGS__)
 
 #endif  // COMB_HPP
