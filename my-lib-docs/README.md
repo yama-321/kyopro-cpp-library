@@ -25,6 +25,7 @@
 | [ordered_multiset.md](./ds/ordered_multiset.md) | [`my-lib/ds/ordered_multiset.hpp`](../my-lib/ds/ordered_multiset.hpp) | 順序統計木ベースの重複許容 ordered_multiset（`get`・`count`・`erase_one`・ランダムアクセスイテレータ対応） |
 | [ordered_set.md](./ds/ordered_set.md) | [`my-lib/ds/ordered_set.hpp`](../my-lib/ds/ordered_set.hpp) | 順序統計木ベースの ordered_set（`get`・ランダムアクセスイテレータ対応） |
 | [range_set.md](./ds/range_set.md) | [`my-lib/ds/range_set.hpp`](../my-lib/ds/range_set.hpp) | 閉区間 `[l, r]` を管理する区間 set（`mex`・コールバック対応） |
+| [wavelet_matrix.md](./ds/wavelet_matrix.md) | [`my-lib/ds/wavelet_matrix.hpp`](../my-lib/ds/wavelet_matrix.hpp) | 座標圧縮内蔵の静的 Wavelet Matrix（区間 $k$ 番目・出現回数・値域カウント・前後値探索） |
 
 ## グラフ・グリッド (`graph`)
 
