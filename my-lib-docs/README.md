@@ -34,6 +34,7 @@
 | [bfs.md](./graph/bfs.md) | [`my-lib/graph/bfs.hpp`](../my-lib/graph/bfs.hpp) | 重みなしグラフの幅優先探索（単一・複数始点、経路復元） |
 | [dijkstra.md](./graph/dijkstra.md) | [`my-lib/graph/dijkstra.hpp`](../my-lib/graph/dijkstra.hpp) | 非負重みグラフのダイクストラ法（単一・複数始点、経路復元） |
 | [grid.md](./graph/grid.md) | [`my-lib/graph/grid.hpp`](../my-lib/graph/grid.hpp) | 4/8方向配列・範囲判定・2〜4次元 ⇔ 1次元インデックス変換 |
+| [scc_dag.md](./graph/scc_dag.md) | [`my-lib/graph/scc_dag.hpp`](../my-lib/graph/scc_dag.hpp) | AtCoder Library の `scc_graph` 完全互換ラッパー（所属 ID・正辺/逆辺縮約 DAG 取得対応） |
 
 ## 数学・整数論・幾何 (`math`)
 
