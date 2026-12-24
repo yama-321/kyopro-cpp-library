@@ -1,5 +1,5 @@
-#ifndef MY_LIB_TEMPLATE_HPP
-#define MY_LIB_TEMPLATE_HPP
+#ifndef TEMPLATE_HPP
+#define TEMPLATE_HPP
 
 // インクルード
 #include <bits/stdc++.h>
@@ -101,4 +101,4 @@ void put(const A&... a) {
   (cout << ... << a);
 }
 
-#endif  // MY_LIB_TEMPLATE_HPP
+#endif  // TEMPLATE_HPP

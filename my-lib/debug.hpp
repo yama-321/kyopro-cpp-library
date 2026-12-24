@@ -1,5 +1,5 @@
-#ifndef MY_LIB_DEBUG_HPP
-#define MY_LIB_DEBUG_HPP
+#ifndef DEBUG_HPP
+#define DEBUG_HPP
 
 #include <bits/stdc++.h>
 
@@ -60,4 +60,4 @@ std::ostream& operator<<(std::ostream& os, const std::map<K, V>& m) {
 #define debug(...) ((void)0)
 #endif
 
-#endif  // MY_LIB_DEBUG_HPP
+#endif  // DEBUG_HPP
