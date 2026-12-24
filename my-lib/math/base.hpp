@@ -17,7 +17,8 @@
  */
 
 /// from_base 進数の文字列 s を to_base 進数の文字列に変換する O(|S|^2)
-inline std::string base_convert(const std::string& s, int from_base, int to_base) {
+inline std::string base_convert(const std::string& s, long long from_base,
+                                long long to_base) {
   assert(2 <= from_base && from_base <= 36);
   assert(2 <= to_base && to_base <= 36);
   if (s.empty()) return "0";

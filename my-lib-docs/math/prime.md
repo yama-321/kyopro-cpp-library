@@ -34,7 +34,7 @@
 | :--- | :--- |
 | `bool is_prime(long long n)` | $n$ が素数なら `true`、そうでなければ `false` を返す（ $n < 2$ は `false`） |
 | `std::vector<long long> divisors(long long n)` | 正整数 $n$ の正の約数をすべて昇順で返す |
-| `std::vector<std::pair<long long, int>> factorize(long long n)` | 正整数 $n$ を素因数分解し、`{素因数, 指数}` のペアを素因数の昇順で返す |
+| `std::vector<std::pair<long long, long long>> factorize(long long n)` | 正整数 $n$ を素因数分解し、`{素因数, 指数}` のペアを素因数の昇順で返す |
 
 ## 使用例
 

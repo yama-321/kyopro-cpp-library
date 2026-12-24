@@ -28,41 +28,47 @@ bool grid_out(const T& g, long long y, long long x) {
 
 /// 2次元 (y, x) <-> 1次元 [0, h * w)
 struct ID2 {
-  int h = 0, w = 0;
+  long long h = 0, w = 0;
   ID2() = default;
-  ID2(int h, int w) : h(h), w(w) {}
-  int size() const { return h * w; }
-  int enc(int y, int x) const { return y * w + x; }
-  std::pair<int, int> dec(int v) const { return {v / w, v % w}; }
+  ID2(long long h, long long w) : h(h), w(w) {}
+  long long size() const { return h * w; }
+  long long enc(long long y, long long x) const { return y * w + x; }
+  std::pair<long long, long long> dec(long long v) const {
+    return {v / w, v % w};
+  }
 };
 
 /// 3次元 (k, y, x) <-> 1次元 [0, s * h * w)
 struct ID3 {
-  int s = 0, h = 0, w = 0;
+  long long s = 0, h = 0, w = 0;
   ID3() = default;
-  ID3(int s, int h, int w) : s(s), h(h), w(w) {}
-  int size() const { return s * h * w; }
-  int enc(int k, int y, int x) const { return (k * h + y) * w + x; }
-  std::tuple<int, int, int> dec(int v) const {
+  ID3(long long s, long long h, long long w) : s(s), h(h), w(w) {}
+  long long size() const { return s * h * w; }
+  long long enc(long long k, long long y, long long x) const {
+    return (k * h + y) * w + x;
+  }
+  std::tuple<long long, long long, long long> dec(long long v) const {
     return {v / (h * w), (v / w) % h, v % w};
   }
 };
 
 /// 4次元 (a, b, y, x) <-> 1次元 [0, s * t * h * w)
 struct ID4 {
-  int s = 0, t = 0, h = 0, w = 0;
+  long long s = 0, t = 0, h = 0, w = 0;
   ID4() = default;
-  ID4(int s, int t, int h, int w) : s(s), t(t), h(h), w(w) {}
-  int size() const { return s * t * h * w; }
-  int enc(int a, int b, int y, int x) const {
+  ID4(long long s, long long t, long long h, long long w)
+      : s(s), t(t), h(h), w(w) {}
+  long long size() const { return s * t * h * w; }
+  long long enc(long long a, long long b, long long y, long long x) const {
     return ((a * t + b) * h + y) * w + x;
   }
-  std::tuple<int, int, int, int> dec(int v) const {
-    int x = v % w;
+  std::tuple<long long, long long, long long, long long> dec(
+      long long v) const {
+    long long x = v % w;
     v /= w;
-    int y = v % h;
+    long long y = v % h;
     v /= h;
-    int b = v % t;
+    long long b = v % t;
     v /= t;
     return {v, b, y, x};
   }

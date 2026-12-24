@@ -26,18 +26,18 @@ class dijkstra {
    * @brief 辺の表現 {to, cost}
    */
   struct Edge {
-    int to;  ///< 行き先頂点
-    T cost;  ///< 辺の重み（非負）
+    long long to;  ///< 行き先頂点
+    T cost;        ///< 辺の重み（非負）
   };
 
   static constexpr T INF = std::numeric_limits<T>::max() / 4;
 
  private:
-  int n = 0;
+  long long n = 0;
   std::vector<std::vector<Edge>>
       graph;  // graph[v] := 頂点 v から出る {to, cost} のリスト
   std::vector<T> d;
-  std::vector<int> prev;
+  std::vector<long long> prev;
 
   template <typename PQ>
   void run(PQ& pq) {
@@ -68,7 +68,7 @@ class dijkstra {
    * dijkstra<long long> g(n);
    * ```
    */
-  explicit dijkstra(int n) : n(n), graph(n), d(n, INF), prev(n, -1) {}
+  explicit dijkstra(long long n) : n(n), graph(n), d(n, INF), prev(n, -1) {}
 
   /**
    * @brief 有向辺 (from -> to, cost) を追加する
@@ -78,7 +78,7 @@ class dijkstra {
    * g.add_edge(u, v, cost);
    * ```
    */
-  void add_edge(int from, int to, T cost) {
+  void add_edge(long long from, long long to, T cost) {
     graph[from].push_back(Edge{to, cost});
   }
 
@@ -90,7 +90,7 @@ class dijkstra {
    * g.add_undirected_edge(u, v, cost);
    * ```
    */
-  void add_undirected_edge(int u, int v, T cost) {
+  void add_undirected_edge(long long u, long long v, T cost) {
     graph[u].push_back(Edge{v, cost});
     graph[v].push_back(Edge{u, cost});
   }
@@ -106,11 +106,11 @@ class dijkstra {
    * g.build(0, a[0]);     // 始点 0、初期コスト a[0]
    * ```
    */
-  void build(int start, T init_cost = 0) {
+  void build(long long start, T init_cost = 0) {
     d.assign(n, INF);
     prev.assign(n, -1);
 
-    using P = std::pair<T, int>;
+    using P = std::pair<T, long long>;
     std::priority_queue<P, std::vector<P>, std::greater<P>> pq;
     d[start] = init_cost;
     pq.push({init_cost, start});
@@ -125,13 +125,13 @@ class dijkstra {
    * g.build({0, 3, 5});  // 頂点 0, 3, 5 をすべて距離 0 の始点とする
    * ```
    */
-  void build(const std::vector<int>& starts) {
+  void build(const std::vector<long long>& starts) {
     d.assign(n, INF);
     prev.assign(n, -1);
 
-    using P = std::pair<T, int>;
+    using P = std::pair<T, long long>;
     std::priority_queue<P, std::vector<P>, std::greater<P>> pq;
-    for (int s : starts) {
+    for (long long s : starts) {
       d[s] = 0;
       pq.push({0, s});
     }
@@ -147,7 +147,7 @@ class dijkstra {
    * if (ans == dijkstra<long long>::INF) ans = -1;
    * ```
    */
-  T dist(int v) const { return d[v]; }
+  T dist(long long v) const { return d[v]; }
 
   /**
    * @brief 全頂点の最短距離配列への定数参照を取得する
@@ -168,7 +168,7 @@ class dijkstra {
    * }
    * ```
    */
-  bool reachable(int v) const { return d[v] != INF; }
+  bool reachable(long long v) const { return d[v] != INF; }
 
   /**
    * @brief 始点から goal までの最短経路（頂点列）を復元する
@@ -177,15 +177,15 @@ class dijkstra {
    *
    * ```cpp
    * auto path = g.get_path(goal);
-   * for (int v : path) {
+   * for (long long v : path) {
    *   // 始点から goal までの頂点が順に得られる
    * }
    * ```
    */
-  std::vector<int> get_path(int goal) const {
+  std::vector<long long> get_path(long long goal) const {
     if (!reachable(goal)) return {};
-    std::vector<int> path;
-    for (int cur = goal; cur != -1; cur = prev[cur]) {
+    std::vector<long long> path;
+    for (long long cur = goal; cur != -1; cur = prev[cur]) {
       path.push_back(cur);
     }
     std::reverse(path.begin(), path.end());

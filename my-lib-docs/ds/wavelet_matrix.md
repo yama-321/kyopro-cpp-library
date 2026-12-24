@@ -49,17 +49,17 @@ class wavelet_matrix;
 | :--- | :--- |
 | `wavelet_matrix()` | 空の Wavelet Matrix を構築する |
 | `explicit wavelet_matrix(const std::vector<T>& a)` | 配列 `a` から構築する（空配列も可） |
-| `int size() const` | 要素数 $N$ を返す |
+| `long long size() const` | 要素数 $N$ を返す |
 | `bool empty() const` | 空配列か判定する |
-| `T access(int i) const` / `T operator[](int i) const` | 0-indexed で `i` 番目の要素を返す（要 $0 \le i < N$ ） |
-| `int rank(int l, int r, const T& x) const` | $[l, r)$ に含まれる値 `x` の個数を返す（ $l \ge r$ なら `0`） |
-| `int rank(int r, const T& x) const` | 先頭区間 $[0, r)$ に含まれる値 `x` の個数を返す |
-| `T kth_smallest(int l, int r, int k) const` | $[l, r)$ で `k` 番目（0-indexed）に小さい値を返す（要 $0 \le l < r \le N,\ 0 \le k < r - l$ ） |
-| `T kth_largest(int l, int r, int k) const` | $[l, r)$ で `k` 番目（0-indexed）に大きい値を返す（要 $0 \le l < r \le N,\ 0 \le k < r - l$ ） |
-| `int range_freq(int l, int r, const T& upper) const` | $[l, r)$ に含まれる `upper` **未満**（ $< \text{upper}$ ）の要素数を返す |
-| `int range_freq(int l, int r, const T& lower, const T& upper) const` | $[l, r)$ に含まれる半開区間 $[\text{lower}, \text{upper})$（ $\text{lower} \le x < \text{upper}$ ）の要素数を返す |
-| `std::optional<T> prev_value(int l, int r, const T& upper) const` | $[l, r)$ に含まれる `upper` **未満**（ $< \text{upper}$ ）で最大の値を返す（該当なしなら `std::nullopt`） |
-| `std::optional<T> next_value(int l, int r, const T& lower) const` | $[l, r)$ に含まれる `lower` **以上**（ $\ge \text{lower}$ ）で最小の値を返す（該当なしなら `std::nullopt`） |
+| `T access(long long i) const` / `T operator[](long long i) const` | 0-indexed で `i` 番目の要素を返す（要 $0 \le i < N$ ） |
+| `long long rank(long long l, long long r, const T& x) const` | $[l, r)$ に含まれる値 `x` の個数を返す（ $l \ge r$ なら `0`） |
+| `long long rank(long long r, const T& x) const` | 先頭区間 $[0, r)$ に含まれる値 `x` の個数を返す |
+| `T kth_smallest(long long l, long long r, long long k) const` | $[l, r)$ で `k` 番目（0-indexed）に小さい値を返す（要 $0 \le l < r \le N,\ 0 \le k < r - l$ ） |
+| `T kth_largest(long long l, long long r, long long k) const` | $[l, r)$ で `k` 番目（0-indexed）に大きい値を返す（要 $0 \le l < r \le N,\ 0 \le k < r - l$ ） |
+| `long long range_freq(long long l, long long r, const T& upper) const` | $[l, r)$ に含まれる `upper` **未満**（ $< \text{upper}$ ）の要素数を返す |
+| `long long range_freq(long long l, long long r, const T& lower, const T& upper) const` | $[l, r)$ に含まれる半開区間 $[\text{lower}, \text{upper})$（ $\text{lower} \le x < \text{upper}$ ）の要素数を返す |
+| `std::optional<T> prev_value(long long l, long long r, const T& upper) const` | $[l, r)$ に含まれる `upper` **未満**（ $< \text{upper}$ ）で最大の値を返す（該当なしなら `std::nullopt`） |
+| `std::optional<T> next_value(long long l, long long r, const T& lower) const` | $[l, r)$ に含まれる `lower` **以上**（ $\ge \text{lower}$ ）で最小の値を返す（該当なしなら `std::nullopt`） |
 
 ## 使用例
 

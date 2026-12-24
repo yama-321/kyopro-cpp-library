@@ -8,17 +8,17 @@
  *
  * Usage:
  *   auto is_p = sieve(N);          // is_p[x] := x が素数なら true
- *   auto primes = get_primes(N);   // N 以下の素数一覧 (vector<int>)
+ *   auto primes = get_primes(N);   // N 以下の素数一覧 (vector<long long>)
  */
 
 /// 0..n が素数かどうかの bool 表を返す O(N log log N)
-inline std::vector<bool> sieve(int n) {
+inline std::vector<bool> sieve(long long n) {
   std::vector<bool> is_p(n + 1, true);
   if (n >= 0) is_p[0] = false;
   if (n >= 1) is_p[1] = false;
-  for (int i = 2; 1LL * i * i <= n; ++i) {
+  for (long long i = 2; i <= n / i; ++i) {
     if (!is_p[i]) continue;
-    for (int j = i * i; j <= n; j += i) {
+    for (long long j = i * i; j <= n; j += i) {
       is_p[j] = false;
     }
   }
@@ -26,10 +26,10 @@ inline std::vector<bool> sieve(int n) {
 }
 
 /// n 以下の素数一覧を返す O(N log log N)
-inline std::vector<int> get_primes(int n) {
+inline std::vector<long long> get_primes(long long n) {
   auto is_p = sieve(n);
-  std::vector<int> res;
-  for (int i = 2; i <= n; ++i) {
+  std::vector<long long> res;
+  for (long long i = 2; i <= n; ++i) {
     if (is_p[i]) res.push_back(i);
   }
   return res;

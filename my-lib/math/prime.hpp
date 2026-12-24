@@ -38,11 +38,11 @@ inline std::vector<long long> divisors(long long n) {
 }
 
 /// 素因数分解（{素因数, 指数} の昇順リスト） O(sqrt(N))
-inline std::vector<std::pair<long long, int>> factorize(long long n) {
-  std::vector<std::pair<long long, int>> res;
+inline std::vector<std::pair<long long, long long>> factorize(long long n) {
+  std::vector<std::pair<long long, long long>> res;
   for (long long i = 2; i <= n / i; ++i) {
     if (n % i != 0) continue;
-    int cnt = 0;
+    long long cnt = 0;
     while (n % i == 0) {
       n /= i;
       ++cnt;

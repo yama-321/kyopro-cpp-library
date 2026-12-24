@@ -49,7 +49,7 @@ struct Comb;
 
 | メソッド | 説明 |
 | :--- | :--- |
-| `Comb(int n = 0)` | 構築する。`modint` 等の場合は `n > 0` ならサイズ `n` まで事前計算する |
+| `Comb(long long n = 0)` | 構築する。`modint` 等の場合は `n > 0` ならサイズ `n` まで事前計算する |
 | `T comb(long long n, long long r) const` | 二項係数 ${}_ n\mathrm{C}_ r$ を返す（`r < 0` または `n < r` なら `0`） |
 | `T perm(long long n, long long r) const` | 順列 ${}_ n\mathrm{P}_ r$ を返す（`r < 0` または `n < r` なら `0`） |
 | `T homo(long long n, long long r) const` | 重複組み合わせ ${}_ n\mathrm{H}_ r = {}_ {n+r-1}\mathrm{C}_ r$ を返す（`n == 0 && r == 0` なら `1`、`n <= 0 \|\| r < 0` なら `0`） |

@@ -35,16 +35,16 @@
 
 | メソッド | 説明 |
 | :--- | :--- |
-| `bfs()` / `explicit bfs(int n)` | 頂点数 `n` の空グラフを構築する（`0`-indexed） |
-| `void add_edge(int from, int to)` | 有向辺 `from -> to` を追加する |
-| `void add_undirected_edge(int u, int v)` | 無向辺 `u <-> v` を追加する |
-| `void build(int start)` | 単一始点 `start` から全頂点への最短距離・経路木を計算する |
-| `void build(const std::vector<int>& starts)` | 複数始点 `starts`（すべて距離 0）から全頂点への最短距離・経路木を計算する |
-| `int dist(int v) const` | 頂点 `v` までの最短距離を返す（到達不可なら `-1`） |
-| `const std::vector<int>& dists() const` | 全頂点の最短距離配列への定数参照を返す |
-| `bool reachable(int v) const` | 頂点 `v` が始点から到達可能か（`dist(v) != -1`）判定する |
-| `std::vector<int> get_path(int goal) const` | 始点から `goal` までの最短経路（頂点列）を復元して返す（到達不可なら空配列） |
-| `const std::vector<std::vector<int>>& get_graph() const` | 内部の隣接リストへの定数参照を返す |
+| `bfs()` / `explicit bfs(long long n)` | 頂点数 `n` の空グラフを構築する（`0`-indexed） |
+| `void add_edge(long long from, long long to)` | 有向辺 `from -> to` を追加する |
+| `void add_undirected_edge(long long u, long long v)` | 無向辺 `u <-> v` を追加する |
+| `void build(long long start)` | 単一始点 `start` から全頂点への最短距離・経路木を計算する |
+| `void build(const std::vector<long long>& starts)` | 複数始点 `starts`（すべて距離 0）から全頂点への最短距離・経路木を計算する |
+| `long long dist(long long v) const` | 頂点 `v` までの最短距離を返す（到達不可なら `-1`） |
+| `const std::vector<long long>& dists() const` | 全頂点の最短距離配列への定数参照を返す |
+| `bool reachable(long long v) const` | 頂点 `v` が始点から到達可能か（`dist(v) != -1`）判定する |
+| `std::vector<long long> get_path(long long goal) const` | 始点から `goal` までの最短経路（頂点列）を復元して返す（到達不可なら空配列） |
+| `const std::vector<std::vector<long long>>& get_graph() const` | 内部の隣接リストへの定数参照を返す |
 
 ## 使用例
 
@@ -54,7 +54,7 @@
 #include "graph/bfs.hpp"
 
 int main() {
-  int n = 5;
+  long long n = 5;
   bfs g(n);
   g.add_undirected_edge(0, 1);
   g.add_undirected_edge(1, 2);
@@ -66,7 +66,7 @@ int main() {
   if (g.reachable(4)) {
     std::cout << "dist(0 -> 4) = " << g.dist(4) << "\n";  // 2
     auto path = g.get_path(4);                            // {0, 3, 4}
-    for (int v : path) std::cout << v << " ";
+    for (long long v : path) std::cout << v << " ";
     std::cout << "\n";
   }
 

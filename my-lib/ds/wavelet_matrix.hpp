@@ -20,7 +20,7 @@
  * std::vector<long long> a = {5, -2, 1000000000000000000LL, 5, 1};
  * wavelet_matrix<long long> wm(a);
  * long long k0 = wm.kth_smallest(0, 5, 0);        // -2
- * int cnt = wm.range_freq(0, 5, 0, 10);           // 3 ({5, 5, 1})
+ * long long cnt = wm.range_freq(0, 5, 0, 10);     // 3 ({5, 5, 1})
  * auto pv = wm.prev_value(0, 5, 5);               // std::optional<ll>(1)
  * auto nv = wm.next_value(0, 5, 6);               // std::optional<ll>(1e18)
  * ```
@@ -140,7 +140,7 @@ class wavelet_matrix {
   }
 
   /// 要素数を返す
-  int size() const { return n; }
+  long long size() const { return n; }
 
   /// 空配列か判定する
   bool empty() const { return n == 0; }
@@ -153,47 +153,50 @@ class wavelet_matrix {
    * long long v = wm.access(2);
    * ```
    */
-  T access(int i) const {
+  T access(long long i) const {
     assert(0 <= i && i < n);
+    int idx = static_cast<int>(i);
     int id = 0;
     for (int d = log - 1; d >= 0; --d) {
-      if (bv[d].access(i)) {
+      if (bv[d].access(idx)) {
         id |= (1 << d);
-        i = mid[d] + bv[d].rank1(i);
+        idx = mid[d] + bv[d].rank1(idx);
       } else {
-        i = bv[d].rank0(i);
+        idx = bv[d].rank0(idx);
       }
     }
     return xs[id];
   }
 
   /// i 番目 (0-indexed) の要素を取得する（access(i) と同じ）
-  T operator[](int i) const { return access(i); }
+  T operator[](long long i) const { return access(i); }
 
   /**
    * @brief 半開区間 [l, r) に含まれる値 x の個数を返す
    * @note  計算量 O(log σ)。l >= r（空区間）の場合は 0 を返す。
    *
    * ```cpp
-   * int cnt = wm.rank(1, 5, 42);
+   * long long cnt = wm.rank(1, 5, 42);
    * ```
    */
-  int rank(int l, int r, const T& x) const {
+  long long rank(long long l, long long r, const T& x) const {
     assert(0 <= l && l <= n && 0 <= r && r <= n);
     if (l >= r) return 0;
     auto it = std::lower_bound(xs.begin(), xs.end(), x);
     if (it == xs.end() || *it != x) return 0;
+    int li = static_cast<int>(l);
+    int ri = static_cast<int>(r);
     int id = static_cast<int>(it - xs.begin());
     for (int d = log - 1; d >= 0; --d) {
       if ((id >> d) & 1) {
-        l = mid[d] + bv[d].rank1(l);
-        r = mid[d] + bv[d].rank1(r);
+        li = mid[d] + bv[d].rank1(li);
+        ri = mid[d] + bv[d].rank1(ri);
       } else {
-        l = bv[d].rank0(l);
-        r = bv[d].rank0(r);
+        li = bv[d].rank0(li);
+        ri = bv[d].rank0(ri);
       }
     }
-    return r - l;
+    return ri - li;
   }
 
   /**
@@ -201,10 +204,10 @@ class wavelet_matrix {
    * @note  計算量 O(log σ)。
    *
    * ```cpp
-   * int cnt = wm.rank(5, 42);
+   * long long cnt = wm.rank(5, 42);
    * ```
    */
-  int rank(int r, const T& x) const { return rank(0, r, x); }
+  long long rank(long long r, const T& x) const { return rank(0, r, x); }
 
   /**
    * @brief 半開区間 [l, r) で k 番目 (0-indexed) に小さい要素を返す
@@ -214,24 +217,27 @@ class wavelet_matrix {
    * long long mn = wm.kth_smallest(l, r, 0);
    * ```
    */
-  T kth_smallest(int l, int r, int k) const {
+  T kth_smallest(long long l, long long r, long long k) const {
     assert(0 <= l && l < r && r <= n);
     assert(0 <= k && k < r - l);
+    int li = static_cast<int>(l);
+    int ri = static_cast<int>(r);
+    int ki = static_cast<int>(k);
     int id = 0;
     for (int d = log - 1; d >= 0; --d) {
-      int l1 = bv[d].rank1(l);
-      int r1 = bv[d].rank1(r);
-      int l0 = l - l1;
-      int r0 = r - r1;
+      int l1 = bv[d].rank1(li);
+      int r1 = bv[d].rank1(ri);
+      int l0 = li - l1;
+      int r0 = ri - r1;
       int cnt0 = r0 - l0;
-      if (k < cnt0) {
-        l = l0;
-        r = r0;
+      if (ki < cnt0) {
+        li = l0;
+        ri = r0;
       } else {
-        k -= cnt0;
+        ki -= cnt0;
         id |= (1 << d);
-        l = mid[d] + l1;
-        r = mid[d] + r1;
+        li = mid[d] + l1;
+        ri = mid[d] + r1;
       }
     }
     return xs[id];
@@ -245,7 +251,7 @@ class wavelet_matrix {
    * long long mx = wm.kth_largest(l, r, 0);
    * ```
    */
-  T kth_largest(int l, int r, int k) const {
+  T kth_largest(long long l, long long r, long long k) const {
     assert(0 <= l && l < r && r <= n);
     assert(0 <= k && k < r - l);
     return kth_smallest(l, r, (r - l) - 1 - k);
@@ -256,15 +262,16 @@ class wavelet_matrix {
    * @note  計算量 O(log σ)。l >= r（空区間）の場合は 0 を返す。
    *
    * ```cpp
-   * int cnt = wm.range_freq(l, r, 100);  // [l, r) で 100 未満の個数
+   * long long cnt = wm.range_freq(l, r, 100);  // [l, r) で 100 未満の個数
    * ```
    */
-  int range_freq(int l, int r, const T& upper) const {
+  long long range_freq(long long l, long long r, const T& upper) const {
     assert(0 <= l && l <= n && 0 <= r && r <= n);
     if (l >= r) return 0;
     int upper_id = static_cast<int>(
         std::lower_bound(xs.begin(), xs.end(), upper) - xs.begin());
-    return range_freq_less_id(l, r, upper_id);
+    return range_freq_less_id(static_cast<int>(l), static_cast<int>(r),
+                              upper_id);
   }
 
   /**
@@ -272,10 +279,11 @@ class wavelet_matrix {
    * @note  計算量 O(log σ)。l >= r または lower >= upper の場合は 0 を返す。
    *
    * ```cpp
-   * int cnt = wm.range_freq(l, r, 10, 50);  // [l, r) で 10 <= x < 50 の個数
+   * long long cnt = wm.range_freq(l, r, 10, 50);  // [l, r) で 10 <= x < 50 の個数
    * ```
    */
-  int range_freq(int l, int r, const T& lower, const T& upper) const {
+  long long range_freq(long long l, long long r, const T& lower,
+                       const T& upper) const {
     assert(0 <= l && l <= n && 0 <= r && r <= n);
     if (l >= r || !(lower < upper)) return 0;
     return range_freq(l, r, upper) - range_freq(l, r, lower);
@@ -291,10 +299,10 @@ class wavelet_matrix {
    * }
    * ```
    */
-  std::optional<T> prev_value(int l, int r, const T& upper) const {
+  std::optional<T> prev_value(long long l, long long r, const T& upper) const {
     assert(0 <= l && l <= n && 0 <= r && r <= n);
     if (l >= r) return std::nullopt;
-    int cnt = range_freq(l, r, upper);
+    long long cnt = range_freq(l, r, upper);
     if (cnt == 0) return std::nullopt;
     return kth_smallest(l, r, cnt - 1);
   }
@@ -309,10 +317,10 @@ class wavelet_matrix {
    * }
    * ```
    */
-  std::optional<T> next_value(int l, int r, const T& lower) const {
+  std::optional<T> next_value(long long l, long long r, const T& lower) const {
     assert(0 <= l && l <= n && 0 <= r && r <= n);
     if (l >= r) return std::nullopt;
-    int cnt = range_freq(l, r, lower);
+    long long cnt = range_freq(l, r, lower);
     if (cnt == r - l) return std::nullopt;
     return kth_smallest(l, r, cnt);
   }

@@ -38,22 +38,22 @@ template <typename T = long long>
 class dijkstra;
 ```
 
-- `struct Edge { int to; T cost; };` — 内部の辺表現
+- `struct Edge { long long to; T cost; };` — 内部の辺表現
 - `static constexpr T INF = std::numeric_limits<T>::max() / 4;` — 到達不可を表す定数（`long long` のとき約 $2.3 \times 10^{18}$）
 
 ### メソッド一覧
 
 | メソッド | 説明 |
 | :--- | :--- |
-| `dijkstra()` / `explicit dijkstra(int n)` | 頂点数 `n` の空グラフを構築する（`0`-indexed） |
-| `void add_edge(int from, int to, T cost)` | 重み `cost`（非負）の有向辺 `from -> to` を追加する |
-| `void add_undirected_edge(int u, int v, T cost)` | 重み `cost`（非負）の無向辺 `u <-> v` を追加する |
-| `void build(int start, T init_cost = 0)` | 単一始点 `start`（初期コスト `init_cost`）から全頂点への最短距離を計算する |
-| `void build(const std::vector<int>& starts)` | 複数始点 `starts`（すべて初期コスト 0）から全頂点への最短距離を計算する |
-| `T dist(int v) const` | 頂点 `v` までの最短距離を返す（到達不可なら `INF`） |
+| `dijkstra()` / `explicit dijkstra(long long n)` | 頂点数 `n` の空グラフを構築する（`0`-indexed） |
+| `void add_edge(long long from, long long to, T cost)` | 重み `cost`（非負）の有向辺 `from -> to` を追加する |
+| `void add_undirected_edge(long long u, long long v, T cost)` | 重み `cost`（非負）の無向辺 `u <-> v` を追加する |
+| `void build(long long start, T init_cost = 0)` | 単一始点 `start`（初期コスト `init_cost`）から全頂点への最短距離を計算する |
+| `void build(const std::vector<long long>& starts)` | 複数始点 `starts`（すべて初期コスト 0）から全頂点への最短距離を計算する |
+| `T dist(long long v) const` | 頂点 `v` までの最短距離を返す（到達不可なら `INF`） |
 | `const std::vector<T>& dists() const` | 全頂点の最短距離配列への定数参照を返す |
-| `bool reachable(int v) const` | 頂点 `v` が始点から到達可能か（`dist(v) != INF`）判定する |
-| `std::vector<int> get_path(int goal) const` | 始点から `goal` までの最短経路（頂点列）を復元して返す（到達不可なら空配列） |
+| `bool reachable(long long v) const` | 頂点 `v` が始点から到達可能か（`dist(v) != INF`）判定する |
+| `std::vector<long long> get_path(long long goal) const` | 始点から `goal` までの最短経路（頂点列）を復元して返す（到達不可なら空配列） |
 | `const std::vector<std::vector<Edge>>& get_graph() const` | 内部の隣接リストへの定数参照を返す |
 
 ## 使用例
@@ -64,7 +64,7 @@ class dijkstra;
 #include "graph/dijkstra.hpp"
 
 int main() {
-  int n = 4;
+  long long n = 4;
   dijkstra<long long> g(n);
   g.add_edge(0, 1, 5);
   g.add_edge(1, 3, 2);
@@ -75,7 +75,7 @@ int main() {
   g.build(0);
   if (g.reachable(3)) {
     std::cout << "dist = " << g.dist(3) << "\n";  // 5 (0 -> 2 -> 1 -> 3)
-    for (int v : g.get_path(3)) std::cout << v << " ";
+    for (long long v : g.get_path(3)) std::cout << v << " ";
     std::cout << "\n";
   }
 
@@ -94,5 +94,5 @@ int main() {
 - **到達不可の値は `dijkstra<T>::INF`**: [`bfs.hpp`](./bfs.md) の `-1` や [`template.hpp`](../template.md) の `LINF` とは値が異なります。到達判定は `g.reachable(v)` を使うか、`dijkstra<T>::INF` と比較してください。
 - **オーバーフローと型選択**: `INF` は `std::numeric_limits<T>::max() / 4` です。`T = int` の場合 `INF` は約 $5.36 \times 10^8$ しかないため、通常はデフォルトの `dijkstra<long long>` を使用してください。また、実際の最短距離が `INF` 以上にならないよう注意してください。
 - **頂点番号は `0`-indexed**: $0 \le v < n$ の範囲で指定してください（範囲外チェックはありません）。
-- **複数始点版と初期コスト**: `build(const std::vector<int>& starts)` ではすべての始点の初期コストが `0` になります。始点ごとに異なる初期コストを設定したい場合は、超頂点を用意して各始点へ重み付き有向辺を張ってください。
+- **複数始点版と初期コスト**: `build(const std::vector<long long>& starts)` ではすべての始点の初期コストが `0` になります。始点ごとに異なる初期コストを設定したい場合は、超頂点を用意して各始点へ重み付き有向辺を張ってください。
 - **最短経路の一意性**: 最短経路が複数ある場合、`get_path(goal)` はそのうちのいずれか1つを返します。

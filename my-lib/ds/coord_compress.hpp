@@ -12,7 +12,7 @@
  * coord_compress<long long> cc({100, 5, 100, 30});
  * cc.add(10);
  * cc.init();
- * int i = cc.id(30);       // 2 (val -> id)
+ * long long i = cc.id(30); // 2 (val -> id)
  * long long v = cc.val(2); // 30 (id -> val)
  * ```
  */
@@ -41,20 +41,20 @@ class coord_compress {
   }
 
   /// val -> id（未登録の値は x 以上の最小要素の位置）
-  int id(const T& x) {
+  long long id(const T& x) {
     init();
-    return static_cast<int>(std::lower_bound(xs.begin(), xs.end(), x) -
-                            xs.begin());
+    return static_cast<long long>(std::lower_bound(xs.begin(), xs.end(), x) -
+                                  xs.begin());
   }
 
   /// id -> val
-  const T& val(int i) {
+  const T& val(long long i) {
     init();
     return xs[i];
   }
 
-  int operator()(const T& x) { return id(x); }
-  const T& operator[](int i) { return val(i); }
+  long long operator()(const T& x) { return id(x); }
+  const T& operator[](long long i) { return val(i); }
 
   /// 値 x が登録されているか判定する
   bool contains(const T& x) {
@@ -63,9 +63,9 @@ class coord_compress {
   }
 
   /// 圧縮後の要素数を返す
-  int size() {
+  long long size() {
     init();
-    return static_cast<int>(xs.size());
+    return static_cast<long long>(xs.size());
   }
 
   /// 圧縮後のソート済み配列を返す

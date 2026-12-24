@@ -28,7 +28,8 @@
 ### 関数シグネチャ
 
 ```cpp
-inline std::string base_convert(const std::string& s, int from_base, int to_base);
+inline std::string base_convert(const std::string& s, long long from_base,
+                                long long to_base);
 ```
 
 - **引数**

@@ -42,9 +42,9 @@
 
 | 構造体 | 対応範囲 | `size()` | `enc(...)` | `dec(v)` の戻り値 |
 | :--- | :--- | :--- | :--- | :--- |
-| `ID2(h, w)` | `(y, x)` ⇔ `[0, h * w)` | `h * w` | `enc(y, x)` | `std::pair<int, int>` `{y, x}` |
-| `ID3(s, h, w)` | `(k, y, x)` ⇔ `[0, s * h * w)` | `s * h * w` | `enc(k, y, x)` | `std::tuple<int, int, int>` `{k, y, x}` |
-| `ID4(s, t, h, w)` | `(a, b, y, x)` ⇔ `[0, s * t * h * w)` | `s * t * h * w` | `enc(a, b, y, x)` | `std::tuple<int, int, int, int>` `{a, b, y, x}` |
+| `ID2(h, w)` | `(y, x)` ⇔ `[0, h * w)` | `h * w` | `enc(y, x)` | `std::pair<long long, long long>` `{y, x}` |
+| `ID3(s, h, w)` | `(k, y, x)` ⇔ `[0, s * h * w)` | `s * h * w` | `enc(k, y, x)` | `std::tuple<long long, long long, long long>` `{k, y, x}` |
+| `ID4(s, t, h, w)` | `(a, b, y, x)` ⇔ `[0, s * t * h * w)` | `s * t * h * w` | `enc(a, b, y, x)` | `std::tuple<long long, long long, long long, long long>` `{a, b, y, x}` |
 
 ## 使用例
 
@@ -56,7 +56,7 @@
 #include "graph/grid.hpp"
 
 int main() {
-  int H = 3, W = 4;
+  long long H = 3, W = 4;
   std::vector<std::string> S = {
       "S..#",
       ".#..",
@@ -65,10 +65,10 @@ int main() {
 
   ID2 id(H, W);
   bfs g(id.size());
-  int start = -1, goal = -1;
+  long long start = -1, goal = -1;
 
-  for (int y = 0; y < H; ++y) {
-    for (int x = 0; x < W; ++x) {
+  for (long long y = 0; y < H; ++y) {
+    for (long long x = 0; x < W; ++x) {
       if (S[y][x] == '#') continue;
       if (S[y][x] == 'S') start = id.enc(y, x);
       if (S[y][x] == 'G') goal = id.enc(y, x);
@@ -96,5 +96,5 @@ int main() {
 - **グローバル名前空間への展開**: ヘッダ末尾で `using namespace grid;` を行っているため、`dy`, `dx`, `dy8`, `dx8`, `grid_in`, `grid_out`, `ID2`, `ID3`, `ID4` がグローバルに展開されます。同名のグローバル変数・関数を定義しないよう注意してください。
 - **座標の引数の順番は `(y, x)`**: すべての関数・構造体で「行（縦）`y`、列（横）`x`」の順で統一されています。数学的な `(x, y)` と取り違えないようにしてください。
 - **`grid_in` / `grid_out` の前提**: 全行の長さが等しい長方形グリッドを想定しており、横幅 `W` は `g[0].size()` から取得しています（行によって長さが異なるジャグ配列には使えません）。
-- **`ID2` / `ID3` / `ID4` の `int` オーバーフロー**: 内部の計算と戻り値はすべて 32bit `int` です。総状態数 `size()` が `INT_MAX`（約 $2.1 \times 10^9$）を超えない範囲で使用してください。
+- **`ID2` / `ID3` / `ID4` の型**: 内部の計算と戻り値はすべて `long long` に統一されています。総状態数 `size()` が `LLONG_MAX` を超えない範囲で使用してください。
 - **`enc` / `dec` の範囲・ゼロ除算**: 範囲チェックを行いません。特に `dec(v)` は `w`（`ID3` では `h`, `w`、`ID4` では `t`, `h`, `w`）による除算・剰余を行うため、各次元が正であり `0 <= v < size()` である必要があります。

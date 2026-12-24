@@ -47,10 +47,10 @@ class coord_compress;
 | `explicit coord_compress(std::vector<T> xs)` | 配列 `xs` を初期要素として構築する |
 | `void add(const T& x)` | 値 `x` を追加する |
 | `void init()` | 内部配列をソートして重複を削除する（未呼び出しでも他メソッド実行時に自動で呼ばれる） |
-| `int id(const T& x)` / `int operator()(const T& x)` | `x` 以上の最小要素の位置（`0`-indexed の圧縮後 ID）を返す |
-| `const T& val(int i)` / `const T& operator[](int i)` | ID `i` に対応する元の値を返す |
+| `long long id(const T& x)` / `long long operator()(const T& x)` | `x` 以上の最小要素の位置（`0`-indexed の圧縮後 ID）を返す |
+| `const T& val(long long i)` / `const T& operator[](long long i)` | ID `i` に対応する元の値を返す |
 | `bool contains(const T& x)` | 値 `x` が登録されているか判定する |
-| `int size()` | 圧縮後（重複削除後）の要素数を返す |
+| `long long size()` | 圧縮後（重複削除後）の要素数を返す |
 | `const std::vector<T>& values()` | 圧縮後のソート済み配列への定数参照を返す |
 
 ## 使用例

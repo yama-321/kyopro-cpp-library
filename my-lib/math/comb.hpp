@@ -75,9 +75,9 @@ struct Comb {
    * Comb<mint> c2(200000); // サイズ 200000 まで事前確保
    * ```
    */
-  Comb(int n = 0) {
+  Comb(long long n = 0) {
     if constexpr (!std::is_integral_v<T>) {
-      if (n > 0) extend(n);
+      if (n > 0) extend(static_cast<int>(n));
     }
   }
 

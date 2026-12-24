@@ -13,21 +13,21 @@
  * bfs g(n);
  * g.add_undirected_edge(0, 1);
  * g.build(0);
- * int d = g.dist(n - 1);
+ * long long d = g.dist(n - 1);
  * ```
  */
 class bfs {
  private:
-  int n = 0;
-  std::vector<std::vector<int>> graph;
-  std::vector<int> d;
-  std::vector<int> prev;
+  long long n = 0;
+  std::vector<std::vector<long long>> graph;
+  std::vector<long long> d;
+  std::vector<long long> prev;
 
-  void run(std::queue<int>& que) {
+  void run(std::queue<long long>& que) {
     while (!que.empty()) {
-      int v = que.front();
+      long long v = que.front();
       que.pop();
-      for (int to : graph[v]) {
+      for (long long to : graph[v]) {
         if (d[to] != -1) continue;
         d[to] = d[v] + 1;
         prev[to] = v;
@@ -47,7 +47,7 @@ class bfs {
    * bfs g(n);
    * ```
    */
-  explicit bfs(int n) : n(n), graph(n), d(n, -1), prev(n, -1) {}
+  explicit bfs(long long n) : n(n), graph(n), d(n, -1), prev(n, -1) {}
 
   /**
    * @brief 有向辺 (from -> to) を追加する
@@ -56,7 +56,7 @@ class bfs {
    * g.add_edge(u, v);
    * ```
    */
-  void add_edge(int from, int to) { graph[from].push_back(to); }
+  void add_edge(long long from, long long to) { graph[from].push_back(to); }
 
   /**
    * @brief 無向辺 (u <-> v) を追加する
@@ -65,7 +65,7 @@ class bfs {
    * g.add_undirected_edge(u, v);
    * ```
    */
-  void add_undirected_edge(int u, int v) {
+  void add_undirected_edge(long long u, long long v) {
     graph[u].push_back(v);
     graph[v].push_back(u);
   }
@@ -78,11 +78,11 @@ class bfs {
    * g.build(0);
    * ```
    */
-  void build(int start) {
+  void build(long long start) {
     d.assign(n, -1);
     prev.assign(n, -1);
 
-    std::queue<int> que;
+    std::queue<long long> que;
     d[start] = 0;
     que.push(start);
     run(que);
@@ -97,12 +97,12 @@ class bfs {
    * g.build({0, 3, 5});  // 頂点 0, 3, 5 をすべて距離 0 の始点とする
    * ```
    */
-  void build(const std::vector<int>& starts) {
+  void build(const std::vector<long long>& starts) {
     d.assign(n, -1);
     prev.assign(n, -1);
 
-    std::queue<int> que;
-    for (int s : starts) {
+    std::queue<long long> que;
+    for (long long s : starts) {
       if (d[s] != -1) continue;
       d[s] = 0;
       que.push(s);
@@ -115,10 +115,10 @@ class bfs {
    * @note  到達不可の場合は -1 を返す。build() の実行後に呼ぶこと。
    *
    * ```cpp
-   * int ans = g.dist(goal);
+   * long long ans = g.dist(goal);
    * ```
    */
-  int dist(int v) const { return d[v]; }
+  long long dist(long long v) const { return d[v]; }
 
   /**
    * @brief 全頂点の最短距離配列への定数参照を取得する
@@ -128,18 +128,18 @@ class bfs {
    * const auto& dists = g.dists();
    * ```
    */
-  const std::vector<int>& dists() const { return d; }
+  const std::vector<long long>& dists() const { return d; }
 
   /**
    * @brief 頂点 v が始点から到達可能か判定する
    *
    * ```cpp
    * if (g.reachable(goal)) {
-   *   int ans = g.dist(goal);
+   *   long long ans = g.dist(goal);
    * }
    * ```
    */
-  bool reachable(int v) const { return d[v] != -1; }
+  bool reachable(long long v) const { return d[v] != -1; }
 
   /**
    * @brief 始点から goal までの最短経路（頂点列）を復元する
@@ -150,10 +150,10 @@ class bfs {
    * auto path = g.get_path(goal);
    * ```
    */
-  std::vector<int> get_path(int goal) const {
+  std::vector<long long> get_path(long long goal) const {
     if (!reachable(goal)) return {};
-    std::vector<int> path;
-    for (int cur = goal; cur != -1; cur = prev[cur]) {
+    std::vector<long long> path;
+    for (long long cur = goal; cur != -1; cur = prev[cur]) {
       path.push_back(cur);
     }
     std::reverse(path.begin(), path.end());
@@ -162,15 +162,15 @@ class bfs {
 
   /**
    * @brief 内部の隣接リストへの定数参照を取得する（巡回・デバッグ用）
-   * @note  各要素は行き先頂点番号 (int) で格納されている。
+   * @note  各要素は行き先頂点番号 (long long) で格納されている。
    *
    * ```cpp
-   * for (int to : g.get_graph()[v]) {
+   * for (long long to : g.get_graph()[v]) {
    *   // v -> to の辺
    * }
    * ```
    */
-  const std::vector<std::vector<int>>& get_graph() const { return graph; }
+  const std::vector<std::vector<long long>>& get_graph() const { return graph; }
 };
 
 #endif  // BFS_HPP
