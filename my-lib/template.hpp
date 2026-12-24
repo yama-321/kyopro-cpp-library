@@ -67,6 +67,10 @@ inline bool chmax(T& a, T b) {
   }
   return false;
 }
+template <class T>
+inline ll len(const T& x) {
+  return (ll)x.size();
+}
 
 template <class H, class... T>
 void print(const H& h, const T&... t) {
