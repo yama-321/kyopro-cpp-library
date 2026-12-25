@@ -18,7 +18,7 @@
 | `access(i)` / `operator[](i)` | $O(\log \sigma)$ | |
 | `rank(l, r, x)` / `rank(r, x)` | $O(\log \sigma)$ | |
 | `kth_smallest(l, r, k)` / `kth_largest(l, r, k)` | $O(\log \sigma)$ | |
-| `range_freq(l, r, upper)` / `range_freq(l, r, lower, upper)` | $O(\log \sigma)$ | |
+| `range_freq(l, r, lower, upper)` | $O(\log \sigma)$ | |
 | `prev_value(l, r, upper)` / `next_value(l, r, lower)` | $O(\log \sigma)$ | |
 | `size()` / `empty()` | $O(1)$ | |
 
@@ -56,7 +56,6 @@ class wavelet_matrix;
 | `long long rank(long long r, const T& x) const` | 先頭区間 $[0, r)$ に含まれる値 `x` の個数を返す |
 | `T kth_smallest(long long l, long long r, long long k) const` | $[l, r)$ で `k` 番目（0-indexed）に小さい値を返す（要 $0 \le l < r \le N,\ 0 \le k < r - l$ ） |
 | `T kth_largest(long long l, long long r, long long k) const` | $[l, r)$ で `k` 番目（0-indexed）に大きい値を返す（要 $0 \le l < r \le N,\ 0 \le k < r - l$ ） |
-| `long long range_freq(long long l, long long r, const T& upper) const` | $[l, r)$ に含まれる `upper` **未満**（ $< \text{upper}$ ）の要素数を返す |
 | `long long range_freq(long long l, long long r, const T& lower, const T& upper) const` | $[l, r)$ に含まれる半開区間 $[\text{lower}, \text{upper})$（ $\text{lower} \le x < \text{upper}$ ）の要素数を返す |
 | `std::optional<T> prev_value(long long l, long long r, const T& upper) const` | $[l, r)$ に含まれる `upper` **未満**（ $< \text{upper}$ ）で最大の値を返す（該当なしなら `std::nullopt`） |
 | `std::optional<T> next_value(long long l, long long r, const T& lower) const` | $[l, r)$ に含まれる `lower` **以上**（ $\ge \text{lower}$ ）で最小の値を返す（該当なしなら `std::nullopt`） |
@@ -101,7 +100,9 @@ int main() {
 ## 注意点
 
 - **静的データ構造**: 構築後の要素変更（更新・挿入・削除）には対応していません。
-- **`range_freq` の値域は半開区間 $[\text{lower}, \text{upper})$**: 閉区間 $[a, b]$ に含まれる個数を求めたい場合は、オーバーフローしない範囲で `wm.range_freq(l, r, a, b + 1)` とするか、`b` が型の最大値になり得る場合は `wm.range_freq(l, r, b) + wm.rank(l, r, b) - wm.range_freq(l, r, a)` を使用してください。
+- **`range_freq` の値域は半開区間 $[\text{lower}, \text{upper})$**:
+  - 片側のみ制限したい場合（例：$x < \text{upper}$ や $\text{lower} \le x$ ）は、要素の値域外の十分小さい値・大きい値（通常は `-LINF` / `LINF`）を指定してください（配列の最小値以下や最大値超の指定時は内部で即座に端処理されるため無駄な探索は発生しません）。
+  - 閉区間 $[a, b]$ に含まれる個数を求めたい場合は、オーバーフローしない範囲で `wm.range_freq(l, r, a, b + 1)` とするか、`b` が型の最大値になり得る場合は `wm.range_freq(l, r, a, b) + wm.rank(l, r, b)`（ $a \le b$ のとき）を使用してください。
 - **`prev_value` と `next_value` の不等号**:
   - `prev_value(l, r, upper)` は **厳密に未満**（ $x < \text{upper}$ ）の最大値です（ $x \le \text{upper}$ の最大値が欲しい場合は `upper + 1` を渡すか、`rank(l, r, upper) > 0` を確認してください）。
   - `next_value(l, r, lower)` は **以上**（ $x \ge \text{lower}$ ）の最小値です（`std::lower_bound` と同じ仕様）。

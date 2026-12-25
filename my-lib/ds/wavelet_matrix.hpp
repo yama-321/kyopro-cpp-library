@@ -84,6 +84,14 @@ class wavelet_matrix {
     return res;
   }
 
+  long long range_freq_less(long long l, long long r, const T& upper) const {
+    if (l >= r) return 0;
+    int upper_id = static_cast<int>(
+        std::lower_bound(xs.begin(), xs.end(), upper) - xs.begin());
+    return range_freq_less_id(static_cast<int>(l), static_cast<int>(r),
+                              upper_id);
+  }
+
  public:
   wavelet_matrix() = default;
 
@@ -258,35 +266,20 @@ class wavelet_matrix {
   }
 
   /**
-   * @brief 半開区間 [l, r) に含まれる upper 未満 (< upper) の要素数を返す
-   * @note  計算量 O(log σ)。l >= r（空区間）の場合は 0 を返す。
-   *
-   * ```cpp
-   * long long cnt = wm.range_freq(l, r, 100);  // [l, r) で 100 未満の個数
-   * ```
-   */
-  long long range_freq(long long l, long long r, const T& upper) const {
-    assert(0 <= l && l <= n && 0 <= r && r <= n);
-    if (l >= r) return 0;
-    int upper_id = static_cast<int>(
-        std::lower_bound(xs.begin(), xs.end(), upper) - xs.begin());
-    return range_freq_less_id(static_cast<int>(l), static_cast<int>(r),
-                              upper_id);
-  }
-
-  /**
    * @brief 半開区間 [l, r) に含まれる [lower, upper) の要素数を返す
    * @note  計算量 O(log σ)。l >= r または lower >= upper の場合は 0 を返す。
+   *        片側のみ制限したい場合は下限に -LINF、上限に LINF 等を指定する。
    *
    * ```cpp
-   * long long cnt = wm.range_freq(l, r, 10, 50);  // [l, r) で 10 <= x < 50 の個数
+   * long long cnt = wm.range_freq(l, r, 10, 50);     // 10 <= x < 50
+   * long long lt = wm.range_freq(l, r, -LINF, 100);  // x < 100
    * ```
    */
   long long range_freq(long long l, long long r, const T& lower,
                        const T& upper) const {
     assert(0 <= l && l <= n && 0 <= r && r <= n);
     if (l >= r || !(lower < upper)) return 0;
-    return range_freq(l, r, upper) - range_freq(l, r, lower);
+    return range_freq_less(l, r, upper) - range_freq_less(l, r, lower);
   }
 
   /**
@@ -302,7 +295,7 @@ class wavelet_matrix {
   std::optional<T> prev_value(long long l, long long r, const T& upper) const {
     assert(0 <= l && l <= n && 0 <= r && r <= n);
     if (l >= r) return std::nullopt;
-    long long cnt = range_freq(l, r, upper);
+    long long cnt = range_freq_less(l, r, upper);
     if (cnt == 0) return std::nullopt;
     return kth_smallest(l, r, cnt - 1);
   }
@@ -320,7 +313,7 @@ class wavelet_matrix {
   std::optional<T> next_value(long long l, long long r, const T& lower) const {
     assert(0 <= l && l <= n && 0 <= r && r <= n);
     if (l >= r) return std::nullopt;
-    long long cnt = range_freq(l, r, lower);
+    long long cnt = range_freq_less(l, r, lower);
     if (cnt == r - l) return std::nullopt;
     return kth_smallest(l, r, cnt);
   }
